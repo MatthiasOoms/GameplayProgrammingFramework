@@ -93,3 +93,43 @@ SteeringOutput Arrive::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 
 	return steering;
 }
+
+//FACE
+//****
+SteeringOutput Face::CalculateSteering(float deltaT, SteeringAgent* pAgent)
+{
+	SteeringOutput steering{};
+
+	pAgent->SetAutoOrient(false);
+
+	Vector2 currentPos{ pAgent->GetPosition() };
+	Vector2 targetPos{ m_Target.Position };
+
+	Vector2 dir{ targetPos - currentPos };
+
+	steering.AngularVelocity = VectorToOrientation(dir) - pAgent->GetRotation();
+
+	return steering;
+}
+
+//PURSUIT
+//****
+SteeringOutput Pursuit::CalculateSteering(float deltaT, SteeringAgent* pAgent)
+{
+	SteeringOutput steering = {};
+
+	Vector2 currentPos{ pAgent->GetPosition() };
+	Vector2 targetPos{ m_Target.Position + (m_Target.LinearVelocity * m_Target.Orientation) };
+
+	Vector2 dir{ targetPos - currentPos };
+	dir.Normalize();
+
+	steering.LinearVelocity = dir * pAgent->GetMaxLinearSpeed();
+
+	if (pAgent->GetDebugRenderingEnabled())
+	{
+		DEBUGRENDERER2D->DrawDirection(currentPos, steering.LinearVelocity, 10.f, { 1.f, 0.f, 0.f });
+	}
+
+	return steering;
+}

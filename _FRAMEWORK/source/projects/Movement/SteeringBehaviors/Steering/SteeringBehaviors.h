@@ -77,6 +77,30 @@ private:
 	float m_TargetRadius{ 3.f };
 };
 
+///////////////////////////////////////
+//FACE
+//****
+class Face : public ISteeringBehavior
+{
+public:
+	Face() = default;
+	virtual ~Face() = default;
 
+	//Seek Behaviour
+	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
+};
+
+///////////////////////////////////////
+//PURSUIT
+//****
+class Pursuit : public ISteeringBehavior
+{
+public:
+	Pursuit() = default;
+	virtual ~Pursuit() = default;
+
+	//Seek Behaviour
+	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
+};
 
 

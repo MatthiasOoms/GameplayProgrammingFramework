@@ -33,12 +33,11 @@ private:
 
 		Flee,
 		Arrive,
-		Evade,
-		Align,
+		Face,
 		Pursuit,
-		Avoid,
-		Interpose,
+		Evade,
 		Hide,
+		AvoidObstacle,
 
 		//@end
 		Count
