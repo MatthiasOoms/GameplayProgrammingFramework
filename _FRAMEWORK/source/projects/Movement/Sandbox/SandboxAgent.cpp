@@ -20,7 +20,7 @@ void SandboxAgent::Update(float dt)
 
 	SetLinearVelocity(vel);
 
-	DEBUGRENDERER2D->DrawSegment(pos, m_Target, { 1.f, 0.f, 0.f });
+	DEBUGRENDERER2D->DrawSegment(pos, pos + vel, { 1.f, 0.f, 0.f });
 
 	//Orientation
 	AutoOrient();
