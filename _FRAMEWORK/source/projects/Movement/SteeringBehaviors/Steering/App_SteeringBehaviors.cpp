@@ -209,7 +209,7 @@ void App_SteeringBehaviors::Update(float deltaTime)
 				ImGui::SameLine();
 				ImGui::PushItemWidth(100);
 				//TODO: ADD Extra steering behaviors here, separated by "\0". Order must be the same as in the BehaviorTypes enum.
-				if (ImGui::Combo("", &a.SelectedBehavior, "Seek\0Wander", 4))
+				if (ImGui::Combo("", &a.SelectedBehavior, "Seek\0Wander\0Flee\0Arrive", 4))
 				{
 					behaviourModified = true;
 				}
@@ -326,11 +326,35 @@ void App_SteeringBehaviors::SetAgentBehavior(ImGui_Agent& a)
 	switch (BehaviorTypes(a.SelectedBehavior))
 	{
 	default:
-	case BehaviorTypes::Seek:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Seek:
 		a.pBehavior = new Seek();
 		break;
+
 	//TODO: handle other steering behaviours here
 
+	case App_SteeringBehaviors::BehaviorTypes::Wander:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Flee:
+		a.pBehavior = new Flee();
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Arrive:
+		a.pBehavior = new Arrive();
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Evade:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Align:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Pursuit:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Avoid:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Interpose:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Hide:
+		break;
+	case App_SteeringBehaviors::BehaviorTypes::Count:
+		break;
 	}
 
 	UpdateTarget(a);

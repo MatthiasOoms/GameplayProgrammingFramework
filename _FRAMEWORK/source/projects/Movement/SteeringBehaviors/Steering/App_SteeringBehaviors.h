@@ -31,6 +31,14 @@ private:
 		Wander,
 		//TODO: add extra behaviourtypes here
 
+		Flee,
+		Arrive,
+		Evade,
+		Align,
+		Pursuit,
+		Avoid,
+		Interpose,
+		Hide,
 
 		//@end
 		Count

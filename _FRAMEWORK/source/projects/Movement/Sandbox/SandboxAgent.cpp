@@ -10,7 +10,7 @@ SandboxAgent::SandboxAgent(): BaseAgent()
 
 void SandboxAgent::Update(float dt)
 {
-	//TODO: set linear velocity towards m_Target
+	// Sets linear velocity towards m_Target
 
 	const float speed{ 10.f };
 
