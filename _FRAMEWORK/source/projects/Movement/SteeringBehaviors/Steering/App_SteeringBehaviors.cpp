@@ -344,9 +344,12 @@ void App_SteeringBehaviors::SetAgentBehavior(ImGui_Agent& a)
 		break;
 	case App_SteeringBehaviors::BehaviorTypes::Face:
 		a.pBehavior = new Face();
+		break;
 	case App_SteeringBehaviors::BehaviorTypes::Pursuit:
+		a.pBehavior = new Pursuit();
 		break;
 	case App_SteeringBehaviors::BehaviorTypes::Evade:
+		a.pBehavior = new Evade();
 		break;
 	case App_SteeringBehaviors::BehaviorTypes::Hide:
 		break;

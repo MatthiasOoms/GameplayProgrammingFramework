@@ -72,7 +72,7 @@ SteeringOutput Arrive::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 	float b{ m_SlowRadius - m_TargetRadius };
 
 
-	if (distance < m_SlowRadius);
+	if (distance < m_SlowRadius)
 	{
 		speed *= (a / b);
 	}
@@ -118,17 +118,53 @@ SteeringOutput Pursuit::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 {
 	SteeringOutput steering = {};
 
-	Vector2 currentPos{ pAgent->GetPosition() };
-	Vector2 targetPos{ m_Target.Position + (m_Target.LinearVelocity * m_Target.Orientation) };
+	Vector2 currentPos{ pAgent->GetPosition() + pAgent->GetLinearVelocity() };
+	Vector2 targetPos{ m_Target.Position + m_Target.LinearVelocity };
 
 	Vector2 dir{ targetPos - currentPos };
+
 	dir.Normalize();
 
 	steering.LinearVelocity = dir * pAgent->GetMaxLinearSpeed();
 
+	if (m_Target.Position.Distance(targetPos) > pAgent->GetPosition().Distance(m_Target.Position))
+	{
+		steering.LinearVelocity = (m_Target.Position - pAgent->GetPosition()).GetNormalized() * pAgent->GetMaxLinearSpeed();
+	}
+
 	if (pAgent->GetDebugRenderingEnabled())
 	{
-		DEBUGRENDERER2D->DrawDirection(currentPos, steering.LinearVelocity, 10.f, { 1.f, 0.f, 0.f });
+		DEBUGRENDERER2D->DrawDirection(currentPos, steering.LinearVelocity, 10.f, { 0.f, 1.f, 0.f });
+		DEBUGRENDERER2D->DrawCircle(targetPos, 3, { 1.f, 0.f, 0.f }, 0.f);
+	}
+
+	return steering;
+}
+
+//Evade
+//****
+SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
+{
+	SteeringOutput steering = {};
+
+	Vector2 currentPos{ pAgent->GetPosition() + pAgent->GetLinearVelocity() };
+	Vector2 targetPos{ m_Target.Position + m_Target.LinearVelocity };
+
+	Vector2 dir{ targetPos - currentPos };
+
+	dir.Normalize();
+
+	steering.LinearVelocity = -dir * pAgent->GetMaxLinearSpeed();
+
+	if (m_Target.Position.Distance(targetPos) > pAgent->GetPosition().Distance(m_Target.Position))
+	{
+		steering.LinearVelocity = -(m_Target.Position - pAgent->GetPosition()).GetNormalized() * pAgent->GetMaxLinearSpeed();
+	}
+
+	if (pAgent->GetDebugRenderingEnabled())
+	{
+		DEBUGRENDERER2D->DrawDirection(currentPos, steering.LinearVelocity, 10.f, { 0.f, 1.f, 0.f });
+		DEBUGRENDERER2D->DrawCircle(targetPos, 3, { 1.f, 0.f, 0.f }, 0.f);
 	}
 
 	return steering;
