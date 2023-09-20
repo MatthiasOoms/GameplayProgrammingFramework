@@ -12,6 +12,16 @@ void SandboxAgent::Update(float dt)
 {
 	//TODO: set linear velocity towards m_Target
 
+	const float speed{ 10.f };
+
+	Vector2 pos{ GetPosition() };
+	Vector2 dir{ m_Target - pos };
+	Vector2 vel{ dir.GetNormalized() * speed };
+
+	SetLinearVelocity(vel);
+
+	DEBUGRENDERER2D->DrawSegment(pos, m_Target, { 1.f, 0.f, 0.f });
+
 	//Orientation
 	AutoOrient();
 }
