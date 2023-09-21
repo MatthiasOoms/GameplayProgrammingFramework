@@ -35,6 +35,23 @@ protected:
 #pragma endregion
 
 ///////////////////////////////////////
+//WANDER
+//****
+class Wander : public ISteeringBehavior
+{
+public:
+	Wander() = default;
+	virtual ~Wander() = default;
+
+	//Wander Behaviour
+	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
+
+private:
+	float m_MovementRadius{ 3 };
+	float m_MovementDistance{ 15 };
+};
+
+///////////////////////////////////////
 //SEEK
 //****
 class Seek : public ISteeringBehavior
@@ -56,7 +73,7 @@ public:
 	Flee() = default;
 	virtual ~Flee() = default;
 
-	//Seek Behaviour
+	//Flee Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 };
 
@@ -69,7 +86,7 @@ public:
 	Arrive() = default;
 	virtual ~Arrive() = default;
 
-	//Seek Behaviour
+	//Arrive Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 
 private:
@@ -86,7 +103,7 @@ public:
 	Face() = default;
 	virtual ~Face() = default;
 
-	//Seek Behaviour
+	//Face Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 };
 
@@ -99,7 +116,7 @@ public:
 	Pursuit() = default;
 	virtual ~Pursuit() = default;
 
-	//Seek Behaviour
+	//Pursuit Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 };
 
@@ -112,7 +129,7 @@ public:
 	Evade() = default;
 	virtual ~Evade() = default;
 
-	//Seek Behaviour
+	//Evade Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 };
 

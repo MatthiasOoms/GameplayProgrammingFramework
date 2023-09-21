@@ -36,8 +36,6 @@ private:
 		Face,
 		Pursuit,
 		Evade,
-		Hide,
-		AvoidObstacle,
 
 		//@end
 		Count

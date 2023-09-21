@@ -8,7 +8,40 @@
 #include "framework\EliteMath\EMatrix2x3.h"
 #include <limits>
 
+// Own Includes
+#include <random>
+
 using namespace Elite;
+
+//WANDER
+//****
+SteeringOutput Wander::CalculateSteering(float deltaT, SteeringAgent* pAgent)
+{
+	SteeringOutput steering = {};
+
+	Vector2 circlePos{ pAgent->GetPosition() + pAgent->GetDirection() * m_MovementDistance };
+
+	float randFloat{ randomFloat() };
+
+	Vector2 targetPos{
+		circlePos.x + m_MovementRadius * cosf(randFloat * 2 * 3.1415f),
+		circlePos.y + m_MovementRadius * sinf(randFloat * 2 * 3.1415f)
+	};
+
+	Vector2 dir{ targetPos - pAgent->GetPosition()};
+	dir.Normalize();
+
+	steering.LinearVelocity = dir * pAgent->GetMaxLinearSpeed();
+
+	if (pAgent->GetDebugRenderingEnabled())
+	{
+		DEBUGRENDERER2D->DrawCircle(circlePos, m_MovementRadius, { 1.f, 0.f, 0.f }, 0.f);
+		DEBUGRENDERER2D->DrawCircle(targetPos, 1, { 0.f, 1.f, 0.f }, 0.f);
+		DEBUGRENDERER2D->DrawDirection(pAgent->GetPosition(), dir, m_MovementDistance, { 1.f, 0.f, 0.f }, 0.f);
+	}
+
+	return steering;
+}
 
 //SEEK
 //****

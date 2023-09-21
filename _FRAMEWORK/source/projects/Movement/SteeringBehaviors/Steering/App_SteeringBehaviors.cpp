@@ -335,6 +335,7 @@ void App_SteeringBehaviors::SetAgentBehavior(ImGui_Agent& a)
 	//TODO: handle other steering behaviours here
 
 	case App_SteeringBehaviors::BehaviorTypes::Wander:
+		a.pBehavior = new Wander();
 		break;
 	case App_SteeringBehaviors::BehaviorTypes::Flee:
 		a.pBehavior = new Flee();
@@ -350,8 +351,6 @@ void App_SteeringBehaviors::SetAgentBehavior(ImGui_Agent& a)
 		break;
 	case App_SteeringBehaviors::BehaviorTypes::Evade:
 		a.pBehavior = new Evade();
-		break;
-	case App_SteeringBehaviors::BehaviorTypes::Hide:
 		break;
 	case App_SteeringBehaviors::BehaviorTypes::Count:
 		break;
