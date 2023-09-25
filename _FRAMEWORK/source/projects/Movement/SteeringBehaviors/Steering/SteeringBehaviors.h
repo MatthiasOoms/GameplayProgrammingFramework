@@ -47,8 +47,10 @@ public:
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 
 private:
-	float m_MovementRadius{ 3 };
-	float m_MovementDistance{ 15 };
+	float m_Radius{ 3.f };
+	float m_Offset{ 15.f };
+	float m_MaxAngleChange{ 0.05f };
+	float m_WanderAngle{};
 };
 
 ///////////////////////////////////////
