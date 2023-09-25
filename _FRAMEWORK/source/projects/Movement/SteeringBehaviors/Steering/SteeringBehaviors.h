@@ -35,25 +35,6 @@ protected:
 #pragma endregion
 
 ///////////////////////////////////////
-//WANDER
-//****
-class Wander : public ISteeringBehavior
-{
-public:
-	Wander() = default;
-	virtual ~Wander() = default;
-
-	//Wander Behaviour
-	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
-
-private:
-	float m_Radius{ 3.f };
-	float m_Offset{ 15.f };
-	float m_MaxAngleChange{ 0.05f };
-	float m_WanderAngle{};
-};
-
-///////////////////////////////////////
 //SEEK
 //****
 class Seek : public ISteeringBehavior
@@ -64,6 +45,30 @@ public:
 
 	//Seek Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
+};
+
+///////////////////////////////////////
+//WANDER
+//****
+class Wander : public Seek
+{
+public:
+	Wander() = default;
+	virtual ~Wander() = default;
+
+	//Wander Behaviour
+	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
+
+	void SetWanderOffset(float offset) { m_Offset = offset; }
+	void SetWanderRadius(float radius) { m_Radius = radius; }
+	void SetMaxAngleChange(float rad) { m_MaxAngleChange = rad; }
+
+protected:
+	float m_Offset{ 6.f };
+	float m_Radius{ 4.f };
+	float m_MaxAngleChange{ Elite::ToRadians(10) };
+	// Internal
+	float m_WanderAngle{};
 };
 
 ///////////////////////////////////////
