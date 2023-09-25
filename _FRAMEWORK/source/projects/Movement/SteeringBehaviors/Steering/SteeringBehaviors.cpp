@@ -25,24 +25,24 @@ SteeringOutput Wander::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 	float angle{ randomFloat(m_WanderAngle - m_MaxAngleChange, m_WanderAngle + m_MaxAngleChange) };
 	
 	// Calculate target
-	Vector2 targetPos{
-		circlePos.x + m_Radius * cosf(angle * 2 * 3.1415f),
-		circlePos.y + m_Radius * sinf(angle * 2 * 3.1415f)
-	};
+	m_Target.Position = 
+	{ 	circlePos.x + m_Radius * cosf(angle * 2 * 3.1415f),
+		circlePos.y + m_Radius * sinf(angle * 2 * 3.1415f) };
 
-	// Calculate direction
-	Vector2 dir{ targetPos - pAgent->GetPosition()};
-	dir.Normalize();
+	//// Calculate direction
+	//Vector2 dir{ m_Target.Position - pAgent->GetPosition()};
+	//dir.Normalize();
 
-	// Set steering
-	steering.LinearVelocity = dir * pAgent->GetMaxLinearSpeed();
+	//// Set steering
+	//steering.LinearVelocity = dir * pAgent->GetMaxLinearSpeed();
+
+	steering = Seek::CalculateSteering(deltaT, pAgent);
 
 	// Debug draw
 	if (pAgent->GetDebugRenderingEnabled())
 	{
 		DEBUGRENDERER2D->DrawCircle(circlePos, m_Radius, { 1.f, 0.f, 0.f }, 0.f);
-		DEBUGRENDERER2D->DrawCircle(targetPos, 1, { 0.f, 1.f, 0.f }, 0.f);
-		DEBUGRENDERER2D->DrawDirection(pAgent->GetPosition(), dir, m_Offset, { 1.f, 0.f, 0.f }, 0.f);
+		DEBUGRENDERER2D->DrawCircle(m_Target.Position, 0.5, { 0.f, 1.f, 0.f }, 0.f);
 	}
 
 	// Save last used angle
