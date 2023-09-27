@@ -158,7 +158,8 @@ SteeringOutput Face::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 //****
 SteeringOutput Pursuit::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 {
-	SteeringOutput steering = {};
+	/////////////////////////////////////////////// MY PURSUIT
+	/*SteeringOutput steering = {};
 
 	Vector2 currentPos{ pAgent->GetPosition() + pAgent->GetLinearVelocity() };
 	Vector2 targetPos{ m_Target.Position + m_Target.LinearVelocity };
@@ -180,6 +181,29 @@ SteeringOutput Pursuit::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 		DEBUGRENDERER2D->DrawCircle(targetPos, 3, { 1.f, 0.f, 0.f }, 0.f);
 	}
 
+	return steering;*/
+
+	///////////////////////////////////////// TEACHER'S PURSUIT
+	SteeringOutput steering = {};
+
+	Vector2 toTarget{ m_Target.Position - pAgent->GetPosition() };
+	float distance{ toTarget.Magnitude() };
+	float time{ distance / pAgent->GetMaxLinearSpeed() };
+
+	Vector2 predictPos{ m_Target.Position + m_Target.LinearVelocity * time };
+
+	m_Target.Position = predictPos;
+
+	if (pAgent->GetDebugRenderingEnabled())
+	{
+		DEBUGRENDERER2D->DrawPoint(predictPos, 5.f, { 1.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
+	}
+
+	Vector2 dir{ m_Target.Position - pAgent->GetPosition() };
+	dir.Normalize();
+
+	steering.LinearVelocity = dir * pAgent->GetMaxLinearSpeed();
+
 	return steering;
 }
 
@@ -187,7 +211,8 @@ SteeringOutput Pursuit::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 //****
 SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 {
-	SteeringOutput steering = {};
+	///////////////////////////////////// MY EVADE
+	/*SteeringOutput steering = {};
 
 	Vector2 currentPos{ pAgent->GetPosition() + pAgent->GetLinearVelocity() };
 	Vector2 targetPos{ m_Target.Position + m_Target.LinearVelocity };
@@ -208,6 +233,29 @@ SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 		DEBUGRENDERER2D->DrawDirection(currentPos, steering.LinearVelocity, 10.f, { 0.f, 1.f, 0.f });
 		DEBUGRENDERER2D->DrawCircle(targetPos, 3, { 1.f, 0.f, 0.f }, 0.f);
 	}
+
+	return steering;*/
+
+	///////////////////////////////////////// TEACHER'S EVADE
+	SteeringOutput steering = {};
+
+	Vector2 toTarget{ m_Target.Position - pAgent->GetPosition() };
+	float distance{ toTarget.Magnitude() };
+	float time{ distance / pAgent->GetMaxLinearSpeed() };
+
+	Vector2 predictPos{ m_Target.Position + m_Target.LinearVelocity * time };
+
+	m_Target.Position = predictPos;
+
+	if (pAgent->GetDebugRenderingEnabled())
+	{
+		DEBUGRENDERER2D->DrawPoint(predictPos, 5.f, { 1.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
+	}
+
+	Vector2 dir{ m_Target.Position - pAgent->GetPosition() };
+	dir.Normalize();
+
+	steering.LinearVelocity = -dir * pAgent->GetMaxLinearSpeed();
 
 	return steering;
 }
