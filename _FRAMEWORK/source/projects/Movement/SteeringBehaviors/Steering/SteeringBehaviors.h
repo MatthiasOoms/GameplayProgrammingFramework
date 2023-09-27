@@ -133,10 +133,13 @@ public:
 class Evade : public ISteeringBehavior
 {
 public:
-	Evade() = default;
+	Evade(float evadeRadius = 15.f) :m_EvadeRadius(evadeRadius) {};
 	virtual ~Evade() = default;
 
 	//Evade Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
+
+private:
+	float m_EvadeRadius;
 };
 

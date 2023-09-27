@@ -13,9 +13,25 @@ BlendedSteering::BlendedSteering(std::vector<WeightedBehavior> weightedBehaviors
 SteeringOutput BlendedSteering::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 {
 	SteeringOutput blendedSteering = {};
+	float totalWeight{};
 
 	//TODO: Calculate the weighted average steeringbehavior
+	for (auto& weightedBehavior : m_WeightedBehaviors)
+	{
+		SteeringOutput steering{ weightedBehavior.pBehavior->CalculateSteering(deltaT, pAgent) };
 
+		blendedSteering.LinearVelocity += steering.LinearVelocity * weightedBehavior.weight;
+		blendedSteering.AngularVelocity += steering.AngularVelocity * weightedBehavior.weight;
+
+		totalWeight += weightedBehavior.weight;
+	}
+
+	if (totalWeight > 0.f)
+	{
+		blendedSteering.LinearVelocity /= totalWeight;
+		blendedSteering.AngularVelocity /= totalWeight;
+	}
+	
 	if (pAgent->GetDebugRenderingEnabled())
 		DEBUGRENDERER2D->DrawDirection(pAgent->GetPosition(), blendedSteering.LinearVelocity, 7, { 0, 1, 1 }, 0.40f);
 

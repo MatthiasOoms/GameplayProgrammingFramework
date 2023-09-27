@@ -10,13 +10,55 @@
 using namespace Elite;
 App_CombinedSteering::~App_CombinedSteering()
 {	
-	
+	// Agent 1
+	SAFE_DELETE(m_pAgent1);
+	SAFE_DELETE(m_pDrunkSeek);
+	SAFE_DELETE(m_pDrunkWander);
+	SAFE_DELETE(m_pDrunkSeekBehavior);
+
+	// Agent 2
+	SAFE_DELETE(m_pAgent2);
+	SAFE_DELETE(m_pPriorityEvade);
+	SAFE_DELETE(m_pPriorityWander);
+	SAFE_DELETE(m_pPriorityBehavior);
 }
 
 void App_CombinedSteering::Start()
 {
 	DEBUGRENDERER2D->GetActiveCamera()->SetZoom(55.0f);
 	DEBUGRENDERER2D->GetActiveCamera()->SetCenter(Elite::Vector2(m_TrimWorldSize / 1.5f, m_TrimWorldSize / 2));
+
+	// Agent 1
+	m_pDrunkWander = new Wander();
+	m_pDrunkSeek = new Seek();
+
+	//m_pDrunkSeekBehavior = new BlendedSteering(std::vector<BlendedSteering::WeightedBehavior>());
+	m_pDrunkSeekBehavior = new BlendedSteering({
+		BlendedSteering::WeightedBehavior{m_pDrunkWander, 0.5f},
+		BlendedSteering::WeightedBehavior{m_pDrunkSeek, 0.5f}
+		});
+
+	m_pAgent1 = new SteeringAgent();
+	m_pAgent1->SetSteeringBehavior(m_pDrunkSeekBehavior);
+	m_pAgent1->SetMaxLinearSpeed(15.f);
+	m_pAgent1->SetAutoOrient(true);
+	m_pAgent1->SetMass(1.f);
+
+
+	// Agent 2
+	m_pPriorityWander = new Wander();
+	m_pPriorityEvade = new Evade();
+	m_pPriorityBehavior = new PrioritySteering({
+		{m_pPriorityEvade},
+		{m_pPriorityWander}
+		});
+
+	m_pAgent2 = new SteeringAgent();
+	m_pAgent2->SetSteeringBehavior(m_pPriorityBehavior);
+	m_pAgent2->SetMaxLinearSpeed(15.f);
+	m_pAgent2->SetAutoOrient(true);
+	m_pAgent2->SetMass(1.f);
+	m_pAgent2->SetBodyColor({ 1.f, 1.f, 1.f });
 }
 
 void App_CombinedSteering::Update(float deltaTime)
@@ -83,8 +125,8 @@ void App_CombinedSteering::Update(float deltaTime)
 		ImGui::Text("Behavior Weights");
 		ImGui::Spacing();
 		
-		//ImGui::SliderFloat("Seek", &m_pBlendedSteering->GetWeightedBehaviorsRef()[0].weight, 0.f, 1.f, "%.2");
-		//ImGui::SliderFloat("Wander", &m_pBlendedSteering->GetWeightedBehaviorsRef()[1].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Wander", &m_pDrunkSeekBehavior->GetWeightedBehaviorsRef()[0].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Seek", &m_pDrunkSeekBehavior->GetWeightedBehaviorsRef()[1].weight, 0.f, 1.f, "%.2");
 
 		//End
 		ImGui::PopAllowKeyboardFocus();
@@ -93,6 +135,23 @@ void App_CombinedSteering::Update(float deltaTime)
 	#pragma endregion
 #endif
 
+	// Agent 1
+	m_pDrunkSeek->SetTarget(m_MouseTarget);
+	m_pAgent1->SetDebugRenderingEnabled(m_CanDebugRender);
+
+	m_pAgent1->Update(deltaTime);
+	m_pAgent1->TrimToWorld(m_TrimWorldSize);
+
+	// Agent 2
+	TargetData target{};
+	target.Position = m_pAgent1->GetPosition();
+	target.LinearVelocity = m_pAgent1->GetLinearVelocity();
+	target.AngularVelocity = m_pAgent1->GetAngularVelocity();
+	m_pPriorityEvade->SetTarget(target);
+	
+	m_pAgent2->SetDebugRenderingEnabled(m_CanDebugRender);
+	m_pAgent2->Update(deltaTime);
+	m_pAgent2->TrimToWorld(m_TrimWorldSize);
 }
 
 void App_CombinedSteering::Render(float deltaTime) const
@@ -102,6 +161,9 @@ void App_CombinedSteering::Render(float deltaTime) const
 	{
 		RenderWorldBounds(m_TrimWorldSize);
 	}
+
+	m_pAgent1->Render(deltaTime);
+	m_pAgent2->Render(deltaTime);
 
 	//Render Target
 	if(m_VisualizeMouseTarget)

@@ -240,7 +240,21 @@ SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 	SteeringOutput steering = {};
 
 	Vector2 toTarget{ m_Target.Position - pAgent->GetPosition() };
-	float distance{ toTarget.Magnitude() };
+
+	float distanceSquared{ toTarget.MagnitudeSquared() };
+	if (distanceSquared > Square(m_EvadeRadius))
+	{
+		SteeringOutput output{};
+		output.IsValid = false;
+		
+		if (pAgent->GetDebugRenderingEnabled())
+		{
+			DEBUGRENDERER2D->DrawCircle(pAgent->GetPosition(), m_EvadeRadius, { 0.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
+		}
+
+		return output;
+	}
+	float distance{ sqrtf(distanceSquared) };
 	float time{ distance / pAgent->GetMaxLinearSpeed() };
 
 	Vector2 predictPos{ m_Target.Position + m_Target.LinearVelocity * time };

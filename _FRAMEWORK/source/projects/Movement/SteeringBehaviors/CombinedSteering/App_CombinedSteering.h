@@ -33,4 +33,16 @@ private:
 	bool m_CanDebugRender = false;
 	bool m_TrimWorld = true;
 	float m_TrimWorldSize = 50.f;
+
+	// Agent 1: Drunk Seek
+	SteeringAgent* m_pAgent1{ nullptr };
+	BlendedSteering* m_pDrunkSeekBehavior{ nullptr };
+	Wander* m_pDrunkWander{ nullptr };
+	Seek* m_pDrunkSeek{ nullptr };
+
+	// Agent 2:
+	SteeringAgent* m_pAgent2{ nullptr };
+	PrioritySteering* m_pPriorityBehavior{ nullptr };
+	Wander* m_pPriorityWander{ nullptr };
+	Evade* m_pPriorityEvade{ nullptr };
 };
