@@ -9,7 +9,8 @@
 //COHESION (FLOCKING)
 SteeringOutput Cohesion::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 {
-	return SteeringOutput();
+	m_Target.Position = m_pFlock->GetAverageNeighborPos();
+	return Seek::CalculateSteering(deltaT, pAgent);
 }
 
 //*********************

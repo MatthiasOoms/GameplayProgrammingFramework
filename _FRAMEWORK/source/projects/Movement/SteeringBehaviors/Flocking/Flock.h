@@ -47,12 +47,12 @@ private:
 	SteeringAgent* m_pAgentToEvade = nullptr;
 	
 	//Steering Behaviors
-	//Separation* m_pSeparationBehavior = nullptr;
-	//Cohesion* m_pCohesionBehavior = nullptr;
-	//VelocityMatch* m_pVelMatchBehavior = nullptr;
-	//Seek* m_pSeekBehavior = nullptr;
-	//Wander* m_pWanderBehavior = nullptr;
-	//Evade* m_pEvadeBehavior = nullptr;
+	Separation* m_pSeparationBehavior = nullptr;
+	Cohesion* m_pCohesionBehavior = nullptr;
+	VelocityMatch* m_pVelMatchBehavior = nullptr;
+	Seek* m_pSeekBehavior = nullptr;
+	Wander* m_pWanderBehavior = nullptr;
+	Evade* m_pEvadeBehavior = nullptr;
 
 	BlendedSteering* m_pBlendedSteering = nullptr;
 	PrioritySteering* m_pPrioritySteering = nullptr;

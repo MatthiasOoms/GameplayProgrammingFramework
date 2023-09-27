@@ -23,6 +23,12 @@ Flock::Flock(
 	m_Agents.resize(m_FlockSize);
 
 	//TODO: initialize the flock and the memory pool
+	m_Neighbors.reserve(m_FlockSize);
+
+	for (size_t idx{}; idx < flockSize; ++idx)
+	{
+		m_Agents[idx] = new SteeringAgent();
+	}
 }
 
 Flock::~Flock()
@@ -112,12 +118,21 @@ void Flock::RenderNeighborhood()
 	// TODO: Implement
 	// Register the neighbors for the first agent in the flock
 	// DebugRender the neighbors in the memory pool
+
+	RegisterNeighbors(m_Agents[0]);
 }
 
 
 void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 {
 	// TODO: Implement
+	for (size_t idx{}; idx < m_FlockSize; ++idx)
+	{
+		if (Vector2{ pAgent->GetPosition() - m_Agents[idx]->GetPosition()}.MagnitudeSquared() < Square(m_NeighborhoodRadius))
+		{
+			m_Neighbors.push_back(m_Agents[idx]);
+		}
+	}
 }
 
 Vector2 Flock::GetAverageNeighborPos() const
@@ -125,6 +140,12 @@ Vector2 Flock::GetAverageNeighborPos() const
 	Vector2 avgPosition = Elite::ZeroVector2;
 
 	// TODO: Implement
+	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
+	{
+		avgPosition += m_Agents[idx]->GetPosition();
+	}
+
+	avgPosition /= m_NrOfNeighbors;
 	
 	return avgPosition;
 }
@@ -134,12 +155,19 @@ Vector2 Flock::GetAverageNeighborVelocity() const
 	Vector2 avgVelocity = Elite::ZeroVector2;
 	
 	// TODO: Implement
+	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
+	{
+		avgVelocity += m_Neighbors[idx]->GetLinearVelocity();
+	}
+
+	avgVelocity /= m_NrOfNeighbors;
 
 	return avgVelocity;
 }
 void Flock::SetTarget_Seek(const TargetData& target)
 {
 	// TODO: Implement
+	m_pSeekBehavior->SetTarget(target);
 }
 
 float* Flock::GetWeight(ISteeringBehavior* pBehavior) 
