@@ -23,7 +23,7 @@ Flock::Flock(
 	m_Agents.resize(m_FlockSize);
 
 	//TODO: initialize the flock and the memory pool
-	m_Neighbors.reserve(m_FlockSize);
+	m_Neighbors.resize(m_FlockSize - 1);
 
 	for (size_t idx{}; idx < flockSize; ++idx)
 	{
@@ -53,12 +53,28 @@ void Flock::Update(float deltaT)
 		// register the neighbors for this agent (-> fill the memory pool with the neighbors for the currently evaluated agent)
 		// update the agent (-> the steeringbehaviors use the neighbors in the memory pool)
 		// trim the agent to the world
+
+	for (size_t idx{}; idx < m_FlockSize; ++idx)
+	{
+		// Clear neighborhood
+		m_Neighbors.clear();
+		m_NrOfNeighbors = 0;
+
+		// Fill neighborhood and update
+		RegisterNeighbors(m_Agents[idx]);
+		m_Agents[idx]->Update(deltaT);
+		m_Agents[idx]->TrimToWorld(m_TrimWorld);
+	}
 }
 
 void Flock::Render(float deltaT)
 {
 	// TODO: Render all the agents in the flock
-	
+	for (size_t idx{}; idx < m_FlockSize; ++idx)
+	{
+		m_Agents[idx]->Render(deltaT);
+	}
+
 	if (true) //TODO: switch with imGUI checkbox
 		RenderNeighborhood();
 }
@@ -120,6 +136,11 @@ void Flock::RenderNeighborhood()
 	// DebugRender the neighbors in the memory pool
 
 	RegisterNeighbors(m_Agents[0]);
+
+	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
+	{
+		m_Neighbors[idx]->SetDebugRenderingEnabled(true);
+	}
 }
 
 
@@ -130,7 +151,8 @@ void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 	{
 		if (Vector2{ pAgent->GetPosition() - m_Agents[idx]->GetPosition()}.MagnitudeSquared() < Square(m_NeighborhoodRadius))
 		{
-			m_Neighbors.push_back(m_Agents[idx]);
+			m_Neighbors[m_NrOfNeighbors] = m_Agents[idx];
+			++m_NrOfNeighbors;
 		}
 	}
 }
@@ -142,7 +164,7 @@ Vector2 Flock::GetAverageNeighborPos() const
 	// TODO: Implement
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
-		avgPosition += m_Agents[idx]->GetPosition();
+		avgPosition += m_Neighbors[idx]->GetPosition();
 	}
 
 	avgPosition /= m_NrOfNeighbors;
