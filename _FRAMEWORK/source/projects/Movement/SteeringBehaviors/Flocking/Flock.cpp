@@ -27,13 +27,14 @@ Flock::Flock(
 	m_pSeparationBehavior = new Separation(this);
 	m_pVelMatchBehavior = new VelocityMatch(this);
 
-	const float weights{ 4 };
+	const float weights{ 5 };
 	m_pBlendedSteering = new BlendedSteering({
-		BlendedSteering::WeightedBehavior{m_pWanderBehavior, 1/weights},
-		BlendedSteering::WeightedBehavior{m_pSeparationBehavior, 1/weights},
 		BlendedSteering::WeightedBehavior{m_pCohesionBehavior, 1/weights},
-		BlendedSteering::WeightedBehavior{m_pVelMatchBehavior, 1/weights}
-		});
+		BlendedSteering::WeightedBehavior{m_pSeparationBehavior, 1/weights},
+		BlendedSteering::WeightedBehavior{m_pVelMatchBehavior, 1/weights},
+		BlendedSteering::WeightedBehavior{m_pSeekBehavior, 1/weights},
+		BlendedSteering::WeightedBehavior{m_pWanderBehavior, 1/weights}
+	});
 
 	m_pPrioritySteering = new PrioritySteering({
 		{m_pEvadeBehavior},
@@ -86,9 +87,7 @@ void Flock::Update(float deltaT)
 		// trim the agent to the world
 	TargetData target{};
 	target.Position = m_pAgentToEvade->GetPosition();
-	target.Orientation = m_pAgentToEvade->GetRotation();
 	target.LinearVelocity = m_pAgentToEvade->GetLinearVelocity();
-	target.AngularVelocity = m_pAgentToEvade->GetAngularVelocity();
 	m_pEvadeBehavior->SetTarget(target);
 
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
@@ -117,10 +116,12 @@ void Flock::Render(float deltaT)
 	// TODO: Render all the agents in the flock
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
 	{
+		// Render all and disable Debug Rendering
 		m_Agents[idx]->Render(deltaT);
 		m_Agents[idx]->SetDebugRenderingEnabled(false);
 	}
 
+	// Enable Debug Rendering if needed
 	if (m_CanDebugRender) //TODO: switch with imGUI checkbox
 		RenderNeighborhood();
 }
@@ -172,10 +173,11 @@ void Flock::UpdateAndRenderUI()
 	//TODO: implement ImGUI sliders for steering behavior weights here
 	if (ImGui::CollapsingHeader("Flock Weights"))
 	{
-		ImGui::SliderFloat("Wander", &m_pBlendedSteering->GetWeightedBehaviorsRef()[0].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Cohesion", &m_pBlendedSteering->GetWeightedBehaviorsRef()[0].weight, 0.f, 1.f, "%.2");
 		ImGui::SliderFloat("Seperation", &m_pBlendedSteering->GetWeightedBehaviorsRef()[1].weight, 0.f, 1.f, "%.2");
-		ImGui::SliderFloat("Cohesion", &m_pBlendedSteering->GetWeightedBehaviorsRef()[2].weight, 0.f, 1.f, "%.2");
-		ImGui::SliderFloat("Vel Match", &m_pBlendedSteering->GetWeightedBehaviorsRef()[3].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Vel Match", &m_pBlendedSteering->GetWeightedBehaviorsRef()[2].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Seek", &m_pBlendedSteering->GetWeightedBehaviorsRef()[3].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Wander", &m_pBlendedSteering->GetWeightedBehaviorsRef()[4].weight, 0.f, 1.f, "%.2");
 	}
 
 	//End
@@ -190,6 +192,7 @@ void Flock::RenderNeighborhood()
 	// Register the neighbors for the first agent in the flock
 	// DebugRender the neighbors in the memory pool
 
+	// Registers first agent's neighborhood, only visualises that one
 	RegisterNeighbors(m_Agents[0]);
 
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
@@ -246,6 +249,7 @@ Vector2 Flock::GetAverageNeighborVelocity() const
 
 	return avgVelocity;
 }
+
 void Flock::SetTarget_Seek(const TargetData& target)
 {
 	// TODO: Implement
