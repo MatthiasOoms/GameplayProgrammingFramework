@@ -18,7 +18,7 @@ private:
 
 //SEPARATION - FLOCKING
 //*********************
-class Separation : public Flee
+class Separation : public Seek
 {
 public:
 	Separation(Flock* pFlock) :m_pFlock(pFlock) {};

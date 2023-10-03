@@ -24,6 +24,7 @@ public:
 
 	void RegisterNeighbors(SteeringAgent* pAgent);
 	int GetNrOfNeighbors() const { return m_NrOfNeighbors; }
+	float GetNeighborhoodRadius() const { return m_NeighborhoodRadius; }
 	const std::vector<SteeringAgent*>& GetNeighbors() const { return m_Neighbors; }
 
 	Elite::Vector2 GetAverageNeighborPos() const;
