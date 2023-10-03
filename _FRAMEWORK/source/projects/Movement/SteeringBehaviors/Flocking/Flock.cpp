@@ -16,10 +16,30 @@ Flock::Flock(
 	: m_WorldSize{ worldSize }
 	, m_FlockSize{ flockSize }
 	, m_TrimWorld { trimWorld }
-	, m_pAgentToEvade{pAgentToEvade}
+	, m_pAgentToEvade{ pAgentToEvade }
 	, m_NeighborhoodRadius{ 15 }
-	, m_NrOfNeighbors{0}
+	, m_NrOfNeighbors{ 0 }
 {
+	m_pSeekBehavior = new Seek();
+	m_pEvadeBehavior = new Evade();
+	m_pWanderBehavior = new Wander();
+	m_pCohesionBehavior = new Cohesion(this);
+	m_pSeparationBehavior = new Separation(this);
+	m_pVelMatchBehavior = new VelocityMatch(this);
+
+	const float weights{ 4 };
+	m_pBlendedSteering = new BlendedSteering({
+		BlendedSteering::WeightedBehavior{m_pWanderBehavior, 1/weights},
+		BlendedSteering::WeightedBehavior{m_pSeparationBehavior, 1/weights},
+		BlendedSteering::WeightedBehavior{m_pCohesionBehavior, 1/weights},
+		BlendedSteering::WeightedBehavior{m_pVelMatchBehavior, 1/weights}
+		});
+
+	m_pPrioritySteering = new PrioritySteering({
+		{m_pEvadeBehavior},
+		{m_pBlendedSteering}
+		});
+
 	m_Agents.resize(m_FlockSize);
 
 	//TODO: initialize the flock and the memory pool
@@ -28,7 +48,11 @@ Flock::Flock(
 	for (size_t idx{}; idx < flockSize; ++idx)
 	{
 		m_Agents[idx] = new SteeringAgent();
+		m_Agents[idx]->SetSteeringBehavior(m_pPrioritySteering);
+		m_Agents[idx]->SetAutoOrient(true);
 	}
+
+	m_pAgentToEvade->SetSteeringBehavior(m_pWanderBehavior);
 }
 
 Flock::~Flock()
@@ -37,6 +61,13 @@ Flock::~Flock()
 
 	SAFE_DELETE(m_pBlendedSteering);
 	SAFE_DELETE(m_pPrioritySteering);
+
+	SAFE_DELETE(m_pSeekBehavior);
+	SAFE_DELETE(m_pWanderBehavior);
+	SAFE_DELETE(m_pEvadeBehavior);
+	SAFE_DELETE(m_pCohesionBehavior);
+	SAFE_DELETE(m_pSeparationBehavior);
+	SAFE_DELETE(m_pVelMatchBehavior);
 
 	for(auto pAgent: m_Agents)
 	{
@@ -53,17 +84,31 @@ void Flock::Update(float deltaT)
 		// register the neighbors for this agent (-> fill the memory pool with the neighbors for the currently evaluated agent)
 		// update the agent (-> the steeringbehaviors use the neighbors in the memory pool)
 		// trim the agent to the world
+	TargetData target{};
+	target.Position = m_pAgentToEvade->GetPosition();
+	target.Orientation = m_pAgentToEvade->GetRotation();
+	target.LinearVelocity = m_pAgentToEvade->GetLinearVelocity();
+	target.AngularVelocity = m_pAgentToEvade->GetAngularVelocity();
+	m_pEvadeBehavior->SetTarget(target);
 
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
 	{
 		// Clear neighborhood
-		m_Neighbors.clear();
+		for (size_t jdx = 0; jdx < m_NrOfNeighbors; jdx++)
+		{
+			m_Neighbors[jdx] = nullptr;
+		}
 		m_NrOfNeighbors = 0;
 
-		// Fill neighborhood and update
+		// Fill neighborhood and update current agent
 		RegisterNeighbors(m_Agents[idx]);
 		m_Agents[idx]->Update(deltaT);
-		m_Agents[idx]->TrimToWorld(m_TrimWorld);
+
+		// Trim to world
+		if (m_TrimWorld)
+		{
+			m_Agents[idx]->TrimToWorld(m_WorldSize);
+		}
 	}
 }
 
@@ -73,9 +118,10 @@ void Flock::Render(float deltaT)
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
 	{
 		m_Agents[idx]->Render(deltaT);
+		m_Agents[idx]->SetDebugRenderingEnabled(false);
 	}
 
-	if (true) //TODO: switch with imGUI checkbox
+	if (m_CanDebugRender) //TODO: switch with imGUI checkbox
 		RenderNeighborhood();
 }
 
@@ -118,11 +164,20 @@ void Flock::UpdateAndRenderUI()
 	ImGui::Spacing();
 
 	//TODO: implement ImGUI checkboxes for debug rendering here
+	ImGui::Checkbox("Debug Rendering", &m_CanDebugRender);
 
 	ImGui::Text("Behavior Weights");
 	ImGui::Spacing();
 
 	//TODO: implement ImGUI sliders for steering behavior weights here
+	if (ImGui::CollapsingHeader("Flock Weights"))
+	{
+		ImGui::SliderFloat("Wander", &m_pBlendedSteering->GetWeightedBehaviorsRef()[0].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Seperation", &m_pBlendedSteering->GetWeightedBehaviorsRef()[1].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Cohesion", &m_pBlendedSteering->GetWeightedBehaviorsRef()[2].weight, 0.f, 1.f, "%.2");
+		ImGui::SliderFloat("Vel Match", &m_pBlendedSteering->GetWeightedBehaviorsRef()[3].weight, 0.f, 1.f, "%.2");
+	}
+
 	//End
 	ImGui::PopAllowKeyboardFocus();
 	ImGui::End();
@@ -139,7 +194,7 @@ void Flock::RenderNeighborhood()
 
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
-		m_Neighbors[idx]->SetDebugRenderingEnabled(true);
+		m_Neighbors[idx]->SetDebugRenderingEnabled(m_CanDebugRender);
 	}
 }
 
@@ -147,12 +202,17 @@ void Flock::RenderNeighborhood()
 void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 {
 	// TODO: Implement
+	m_NrOfNeighbors = 0;
+
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
 	{
-		if (Vector2{ pAgent->GetPosition() - m_Agents[idx]->GetPosition()}.MagnitudeSquared() < Square(m_NeighborhoodRadius))
+		if (pAgent != m_Agents[idx])
 		{
-			m_Neighbors[m_NrOfNeighbors] = m_Agents[idx];
-			++m_NrOfNeighbors;
+			if ((pAgent->GetPosition() - m_Agents[idx]->GetPosition()).Magnitude() < m_NeighborhoodRadius)
+			{
+				m_Neighbors[m_NrOfNeighbors] = m_Agents[idx];
+				++m_NrOfNeighbors;
+			}
 		}
 	}
 }
@@ -167,7 +227,7 @@ Vector2 Flock::GetAverageNeighborPos() const
 		avgPosition += m_Neighbors[idx]->GetPosition();
 	}
 
-	avgPosition /= m_NrOfNeighbors;
+	avgPosition /= static_cast<float>(m_NrOfNeighbors);
 	
 	return avgPosition;
 }
@@ -182,7 +242,7 @@ Vector2 Flock::GetAverageNeighborVelocity() const
 		avgVelocity += m_Neighbors[idx]->GetLinearVelocity();
 	}
 
-	avgVelocity /= m_NrOfNeighbors;
+	avgVelocity /= static_cast<float>(m_NrOfNeighbors);
 
 	return avgVelocity;
 }

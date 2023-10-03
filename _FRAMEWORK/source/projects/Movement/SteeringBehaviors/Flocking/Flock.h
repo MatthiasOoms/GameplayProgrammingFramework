@@ -34,6 +34,8 @@ public:
 
 private:
 	//Datamembers
+	bool m_CanDebugRender{ false };
+
 	int m_FlockSize = 0;
 	std::vector<SteeringAgent*> m_Agents;
 	std::vector<SteeringAgent*> m_Neighbors;
