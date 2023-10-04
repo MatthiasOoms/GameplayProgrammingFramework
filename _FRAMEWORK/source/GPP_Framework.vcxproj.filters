@@ -27,6 +27,7 @@
     <ClCompile Include="projects\Movement\SteeringBehaviors\Flocking\App_Flocking.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\Flocking\Flock.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\Flocking\FlockingSteeringBehaviors.cpp" />
+    <ClCompile Include="projects\Movement\SteeringBehaviors\SpacePartitioning\SpacePartitioning.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -80,6 +81,7 @@
     <ClInclude Include="projects\Movement\SteeringBehaviors\Flocking\App_Flocking.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\Flocking\Flock.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\Flocking\FlockingSteeringBehaviors.h" />
+    <ClInclude Include="projects\Movement\SteeringBehaviors\SpacePartitioning\SpacePartitioning.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="imgui.ini" />
