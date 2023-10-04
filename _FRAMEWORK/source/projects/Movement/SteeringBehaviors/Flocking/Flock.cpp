@@ -37,6 +37,7 @@ Flock::Flock(
 	});
 
 	// TODO: Doesn't always evade when it needs to, fix this
+	// Try using less agents to see when it doesn't work
 	m_pPrioritySteering = new PrioritySteering({
 		{m_pEvadeBehavior},
 		{m_pBlendedSteering}
