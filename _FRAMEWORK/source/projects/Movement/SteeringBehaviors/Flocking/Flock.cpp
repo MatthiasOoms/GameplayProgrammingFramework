@@ -36,6 +36,7 @@ Flock::Flock(
 		BlendedSteering::WeightedBehavior{m_pWanderBehavior, 1/weights}
 	});
 
+	// TODO: Doesn't always evade when it needs to, fix this
 	m_pPrioritySteering = new PrioritySteering({
 		{m_pEvadeBehavior},
 		{m_pBlendedSteering}
@@ -43,7 +44,7 @@ Flock::Flock(
 
 	m_Agents.resize(m_FlockSize);
 
-	//TODO: initialize the flock and the memory pool
+	// Initialize the flock and the memory pool
 	m_Neighbors.resize(m_FlockSize - 1);
 
 	for (size_t idx{}; idx < flockSize; ++idx)
@@ -58,7 +59,7 @@ Flock::Flock(
 
 Flock::~Flock()
 {
-	//TODO: Cleanup any additional data
+	// Cleanup any data
 
 	SAFE_DELETE(m_pBlendedSteering);
 	SAFE_DELETE(m_pPrioritySteering);
@@ -80,7 +81,7 @@ Flock::~Flock()
 
 void Flock::Update(float deltaT)
 {
-	// TODO: update the flock
+	// Update the flock
 	// for every agent:
 		// register the neighbors for this agent (-> fill the memory pool with the neighbors for the currently evaluated agent)
 		// update the agent (-> the steeringbehaviors use the neighbors in the memory pool)
@@ -113,7 +114,7 @@ void Flock::Update(float deltaT)
 
 void Flock::Render(float deltaT)
 {
-	// TODO: Render all the agents in the flock
+	// Render all the agents in the flock
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
 	{
 		// Render all and disable Debug Rendering
@@ -122,7 +123,7 @@ void Flock::Render(float deltaT)
 	}
 
 	// Enable Debug Rendering if needed
-	if (m_CanDebugRender) //TODO: switch with imGUI checkbox
+	if (m_CanDebugRender) // imGUI checkbox
 		RenderNeighborhood();
 }
 
@@ -164,13 +165,13 @@ void Flock::UpdateAndRenderUI()
 	ImGui::Text("Flocking");
 	ImGui::Spacing();
 
-	//TODO: implement ImGUI checkboxes for debug rendering here
+	// Implement ImGUI checkboxes for debug rendering here
 	ImGui::Checkbox("Debug Rendering", &m_CanDebugRender);
 
 	ImGui::Text("Behavior Weights");
 	ImGui::Spacing();
 
-	//TODO: implement ImGUI sliders for steering behavior weights here
+	// Implement ImGUI sliders for steering behavior weights here
 	if (ImGui::CollapsingHeader("Flock Weights"))
 	{
 		ImGui::SliderFloat("Cohesion", &m_pBlendedSteering->GetWeightedBehaviorsRef()[0].weight, 0.f, 1.f, "%.2");
@@ -188,7 +189,6 @@ void Flock::UpdateAndRenderUI()
 
 void Flock::RenderNeighborhood()
 {
-	// TODO: Implement
 	// Register the neighbors for the first agent in the flock
 	// DebugRender the neighbors in the memory pool
 
@@ -204,7 +204,6 @@ void Flock::RenderNeighborhood()
 
 void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 {
-	// TODO: Implement
 	m_NrOfNeighbors = 0;
 
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
@@ -224,7 +223,6 @@ Vector2 Flock::GetAverageNeighborPos() const
 {
 	Vector2 avgPosition = Elite::ZeroVector2;
 
-	// TODO: Implement
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
 		avgPosition += m_Neighbors[idx]->GetPosition();
@@ -239,7 +237,6 @@ Vector2 Flock::GetAverageNeighborVelocity() const
 {
 	Vector2 avgVelocity = Elite::ZeroVector2;
 	
-	// TODO: Implement
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
 		avgVelocity += m_Neighbors[idx]->GetLinearVelocity();
@@ -247,12 +244,12 @@ Vector2 Flock::GetAverageNeighborVelocity() const
 
 	avgVelocity /= static_cast<float>(m_NrOfNeighbors);
 
-	return avgVelocity;
+	// Return average direction at max speed
+	return avgVelocity.GetNormalized() * m_Neighbors[0]->GetMaxLinearSpeed();
 }
 
 void Flock::SetTarget_Seek(const TargetData& target)
 {
-	// TODO: Implement
 	m_pSeekBehavior->SetTarget(target);
 }
 

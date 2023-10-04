@@ -332,7 +332,7 @@ void App_SteeringBehaviors::SetAgentBehavior(ImGui_Agent& a)
 		a.pBehavior = new Seek();
 		break;
 
-	//TODO: handle other steering behaviours here
+	// Handle other steering behaviours here
 
 	case App_SteeringBehaviors::BehaviorTypes::Wander:
 		a.pBehavior = new Wander();

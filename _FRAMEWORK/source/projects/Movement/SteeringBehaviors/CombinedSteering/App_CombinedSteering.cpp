@@ -48,6 +48,7 @@ void App_CombinedSteering::Start()
 	// Agent 2
 	m_pPriorityWander = new Wander();
 	m_pPriorityEvade = new Evade();
+
 	m_pPriorityBehavior = new PrioritySteering({
 		{m_pPriorityEvade},
 		{m_pPriorityWander}

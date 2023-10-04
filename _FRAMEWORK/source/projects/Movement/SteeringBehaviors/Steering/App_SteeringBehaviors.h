@@ -29,7 +29,7 @@ private:
 	{
 		Seek,
 		Wander,
-		//TODO: add extra behaviourtypes here
+		// Add extra behaviourtypes here
 
 		Flee,
 		Arrive,

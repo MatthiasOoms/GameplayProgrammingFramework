@@ -15,7 +15,7 @@ SteeringOutput BlendedSteering::CalculateSteering(float deltaT, SteeringAgent* p
 	SteeringOutput blendedSteering = {};
 	float totalWeight{};
 
-	//TODO: Calculate the weighted average steeringbehavior
+	// Calculate the weighted average steeringbehavior
 	for (auto& weightedBehavior : m_WeightedBehaviors)
 	{
 		SteeringOutput steering{ weightedBehavior.pBehavior->CalculateSteering(deltaT, pAgent) };
