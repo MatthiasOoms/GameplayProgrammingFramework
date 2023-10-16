@@ -236,40 +236,45 @@ SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 
 	return steering;*/
 
-	///////////////////////////////////////// TEACHER'S EVADE
-	SteeringOutput steering = {};
 
-	Vector2 toTarget{ m_Target.Position - pAgent->GetPosition() };
 
-	float distanceSquared{ toTarget.MagnitudeSquared() };
-	if (distanceSquared > Square(m_EvadeRadius))
-	{
-		SteeringOutput output{};
-		output.IsValid = false;
-		
-		if (pAgent->GetDebugRenderingEnabled())
-		{
-			DEBUGRENDERER2D->DrawCircle(pAgent->GetPosition(), m_EvadeRadius, { 0.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
-		}
 
-		return output;
-	}
-	float distance{ sqrtf(distanceSquared) };
-	float time{ distance / pAgent->GetMaxLinearSpeed() };
+	// TODO: Fix Evade, is broken
 
-	Vector2 predictPos{ m_Target.Position + m_Target.LinearVelocity * time };
+	/////////////////////////////////////////// TEACHER'S EVADE
+	//SteeringOutput steering = {};
 
-	m_Target.Position = predictPos;
+	//Vector2 toTarget{ m_Target.Position - pAgent->GetPosition() };
 
-	if (pAgent->GetDebugRenderingEnabled())
-	{
-		DEBUGRENDERER2D->DrawPoint(predictPos, 5.f, { 1.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
-	}
+	//float distanceSquared{ toTarget.MagnitudeSquared() };
+	//if (distanceSquared > Square(m_EvadeRadius))
+	//{
+	//	SteeringOutput output{};
+	//	output.IsValid = false;
+	//	
+	//	if (pAgent->GetDebugRenderingEnabled())
+	//	{
+	//		DEBUGRENDERER2D->DrawCircle(pAgent->GetPosition(), m_EvadeRadius, { 0.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
+	//	}
 
-	Vector2 dir{ m_Target.Position - pAgent->GetPosition() };
-	dir.Normalize();
+	//	return output;
+	//}
+	//float distance{ sqrtf(distanceSquared) };
+	//float time{ distance / pAgent->GetMaxLinearSpeed() };
 
-	steering.LinearVelocity = -dir * pAgent->GetMaxLinearSpeed();
+	//Vector2 predictPos{ m_Target.Position + m_Target.LinearVelocity * time };
 
-	return steering;
+	//m_Target.Position = predictPos;
+
+	//if (pAgent->GetDebugRenderingEnabled())
+	//{
+	//	DEBUGRENDERER2D->DrawPoint(predictPos, 5.f, { 1.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
+	//}
+
+	//Vector2 dir{ m_Target.Position - pAgent->GetPosition() };
+	//dir.Normalize();
+
+	//steering.LinearVelocity = -dir * pAgent->GetMaxLinearSpeed();
+
+	//return steering;
 }
