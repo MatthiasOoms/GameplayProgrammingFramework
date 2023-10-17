@@ -82,11 +82,7 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 	const int currentCell{ PositionToIndex(pAgent->GetPosition()) };
 	const Elite::Vector2 currentPos{ pAgent->GetPosition() };
 
-	// Calculate the bounding cells that should be checked
-	const int minX{ static_cast<int>((currentPos.x - neighborhoodRadius) / m_CellWidth) };
-	const int minY{ static_cast<int>((currentPos.y - neighborhoodRadius) / m_CellWidth) };
-	const int maxX{ static_cast<int>((currentPos.x + neighborhoodRadius) / m_CellWidth) };
-	const int maxY{ static_cast<int>((currentPos.y + neighborhoodRadius) / m_CellWidth) };
+	
 }
 
 void CellSpace::EmptyCells()
@@ -100,10 +96,27 @@ void CellSpace::RenderCells() const
 	//TODO: Render the cells with the number of agents inside of it
 	//TIP: use DEBUGRENDERER2D->DrawPolygon(...) and Cell::GetRectPoints())
 	//TIP: use DEBUGRENDERER2D->DrawString(...) 
+
+	for (size_t idx{}; idx < m_Cells.size(); ++idx)
+	{
+		const std::vector<Elite::Vector2> rectPoints{ m_Cells[idx].GetRectPoints() };
+
+		DEBUGRENDERER2D->DrawPolygon(rectPoints.data(), rectPoints.size(), {1.f, 0.f, 0.f}, 0.0f);
+
+		DEBUGRENDERER2D->DrawString(Elite::Vector2{ 
+			// / 2.f to center the drawing
+			m_Cells[idx].boundingBox.bottomLeft.x + m_Cells[idx].boundingBox.width / 2.f, 
+			m_Cells[idx].boundingBox.bottomLeft.y + m_Cells[idx].boundingBox.height / 2.f },
+			std::to_string(m_Cells[idx].agents.size()).c_str());
+	}
 }
 
 int CellSpace::PositionToIndex(const Elite::Vector2 pos) const
 {
 	//TODO: Calculate the index of the cell based on the position
-	return 0;
+	int x = static_cast<int>(pos.x) % static_cast<int>(m_CellWidth);
+	int y = static_cast<int>(pos.y) / m_CellHeight;
+
+	// Return cell idx of position
+	return y * m_NrOfRows + x;
 }
