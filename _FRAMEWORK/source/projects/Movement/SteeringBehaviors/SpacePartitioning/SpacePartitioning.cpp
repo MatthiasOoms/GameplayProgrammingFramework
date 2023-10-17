@@ -83,7 +83,10 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 	const int currentCell{ PositionToIndex(currentPos) };
 
 	// Clear neighbor count and list
-	m_Neighbors.clear();
+	for (int idx{}; idx < m_NrOfNeighbors; ++idx)
+	{
+		m_Neighbors[idx] = nullptr;
+	}
 	m_NrOfNeighbors = 0;
 
 	// Get surrounding cells
@@ -180,6 +183,24 @@ int CellSpace::PositionToIndex(const Elite::Vector2 pos) const
 	int x = static_cast<int>(pos.x) % static_cast<int>(m_CellWidth);
 	int y = static_cast<int>(pos.y) / m_CellHeight;
 
+	// Stay within bounds
+	if (y >= m_NrOfRows)
+	{
+		y = m_NrOfRows - 1;
+	}
+	if (y < 0)
+	{
+		y = 0;
+	}
+
+	if (x >= m_NrOfCols)
+	{
+		x = m_NrOfCols - 1;
+	}
+	if (x < 0)
+	{
+		x = 0;
+	}
 	// Return cell idx of position
 	return y * m_NrOfRows + x;
 }
