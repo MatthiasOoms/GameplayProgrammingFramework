@@ -237,6 +237,12 @@ void Flock::RenderNeighborhood()
 
 void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 {
+	if (m_UsePartitioning)
+	{
+		m_pCellSpace->RegisterNeighbors(pAgent, m_NeighborhoodRadius);
+		return;
+	}
+
 	m_NrOfNeighbors = 0;
 
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
@@ -256,20 +262,40 @@ Vector2 Flock::GetAverageNeighborPos() const
 {
 	Vector2 avgPosition = Elite::ZeroVector2;
 
+	if (m_UsePartitioning)
+	{
+		for (size_t idx{}; idx < m_pCellSpace->GetNrOfNeighbors(); ++idx)
+		{
+			avgPosition += m_pCellSpace->GetNeighbors()[idx]->GetPosition();
+		}
+
+		return avgPosition;
+	}
+
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
 		avgPosition += m_Neighbors[idx]->GetPosition();
 	}
 
 	avgPosition /= static_cast<float>(m_NrOfNeighbors);
-	
+
 	return avgPosition;
 }
 
 Vector2 Flock::GetAverageNeighborVelocity() const
 {
 	Vector2 avgVelocity = Elite::ZeroVector2;
-	
+
+	if (m_UsePartitioning)
+	{
+		for (size_t idx{}; idx < m_pCellSpace->GetNrOfNeighbors(); ++idx)
+		{
+			avgVelocity += m_pCellSpace->GetNeighbors()[idx]->GetLinearVelocity();
+		}
+
+		return avgVelocity.GetNormalized() * m_pCellSpace->GetNeighbors()[0]->GetMaxLinearSpeed();
+	}
+
 	for (size_t idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
 		avgVelocity += m_Neighbors[idx]->GetLinearVelocity();
