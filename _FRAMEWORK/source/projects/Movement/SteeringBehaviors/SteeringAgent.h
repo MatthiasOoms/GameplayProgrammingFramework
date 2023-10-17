@@ -43,10 +43,13 @@ public:
 	void SetDebugRenderingEnabled(bool isEnabled) { m_RenderDebug = isEnabled; }
 	bool GetDebugRenderingEnabled() const { return m_RenderDebug; }
 
+	Elite::Vector2 GetPreviousPosition() const { return m_PrevPosition; };
 protected:
 	//--- Datamembers ---
 	ISteeringBehavior* m_pSteeringBehavior = nullptr;
 
+	// Personal
+	Elite::Vector2 m_PrevPosition{};
 	float m_MaxLinearSpeed = 10.f;
 	float m_MaxAngularSpeed = 10.f;
 	bool m_AutoOrient = false;

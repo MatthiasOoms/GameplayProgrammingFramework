@@ -40,6 +40,7 @@ private:
 	bool m_UsePartitioning{ false };
 	bool m_DrawPartitioning{ false };
 
+	const int m_NrPartitionsPerAxis{ 25 };
 	CellSpace* m_pCellSpace = nullptr;
 
 	int m_FlockSize = 0;

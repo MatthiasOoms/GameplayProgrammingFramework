@@ -79,10 +79,72 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 {
 	//TODO: Register the neighbors for the provided agent
 	//Only check the cells that are within the radius of the neighborhood
-	const int currentCell{ PositionToIndex(pAgent->GetPosition()) };
 	const Elite::Vector2 currentPos{ pAgent->GetPosition() };
+	const int currentCell{ PositionToIndex(currentPos) };
 
-	
+	// Clear neighbor count and list
+	m_Neighbors.clear();
+	m_NrOfNeighbors = 0;
+
+	// Get surrounding cells
+	Elite::Vector2 botLeft{ 
+		currentPos.x - neighborhoodRadius, 
+		currentPos.y - neighborhoodRadius };
+	Elite::Vector2 topRight{ 
+		currentPos.x + neighborhoodRadius, 
+		currentPos.y + neighborhoodRadius };
+
+	// Stay within bounds
+	if (botLeft.x < 0) botLeft.x = 0;
+	if (botLeft.y < 0) botLeft.y = 0;
+	if (topRight.x > m_NrOfCols * m_CellWidth) topRight.x = 0;
+	if (topRight.y > m_NrOfRows * m_CellHeight) topRight.y = 0;
+
+	// Go over cells within radius
+	for (size_t col{}; col < (neighborhoodRadius * 2) / m_NrOfCols; ++col)
+	{
+		for (size_t row{}; row < (neighborhoodRadius * 2) / m_NrOfRows; ++row)
+		{
+			// Get data of the current cell
+			const Elite::Vector2 pos{ (float)col, (float)row };
+			const Cell& pCell{ m_Cells[PositionToIndex(pos)] };
+			const std::list<SteeringAgent*>& pAgents{ pCell.agents };
+
+			// Loop over agents in cell
+			for (SteeringAgent* pOtherAgent : pAgents)
+			{
+				// If checked agent and neighbour are same agent, do nothing
+				if (pOtherAgent == pAgent)
+				{
+					continue;
+				}
+
+				const float distanceSquared{ Elite::DistanceSquared(pOtherAgent->GetPosition(), pAgent->GetPosition()) };
+
+				// If within radius, add to neighbours
+				if (distanceSquared < Elite::Square(neighborhoodRadius))
+				{
+					// Add agent to list and increment count
+					m_Neighbors[m_NrOfNeighbors++] = pOtherAgent;
+
+					// Draw cirlce above neighbor
+					if (pAgent->GetDebugRenderingEnabled())
+						DEBUGRENDERER2D->DrawSolidCircle(
+							pOtherAgent->GetPosition(),
+							pOtherAgent->GetRadius(),
+							pOtherAgent->GetLinearVelocity().GetNormalized(),
+							{ 0.0f, 1.0f, 0.0f }, 0.0f);
+				}
+			}
+
+			// Draw all neighboring cells
+			if (pAgent->GetDebugRenderingEnabled())
+			{
+				const std::vector<Elite::Vector2> rectPoints{ pCell.GetRectPoints() };
+				DEBUGRENDERER2D->DrawPolygon(rectPoints.data(), rectPoints.size(), Elite::Color{ 0.0f, 0.0f, 1.0f }, 0.0f);
+			}
+		}
+	}
 }
 
 void CellSpace::EmptyCells()
@@ -100,13 +162,14 @@ void CellSpace::RenderCells() const
 	for (size_t idx{}; idx < m_Cells.size(); ++idx)
 	{
 		const std::vector<Elite::Vector2> rectPoints{ m_Cells[idx].GetRectPoints() };
+		const float half{ 2.f };
 
-		DEBUGRENDERER2D->DrawPolygon(rectPoints.data(), rectPoints.size(), {1.f, 0.f, 0.f}, 0.0f);
+		DEBUGRENDERER2D->DrawPolygon(rectPoints.data(), rectPoints.size(), {1.f, 0.f, 0.f}, 0.f);
 
-		DEBUGRENDERER2D->DrawString(Elite::Vector2{ 
+		DEBUGRENDERER2D->DrawString(Elite::Vector2{
 			// / 2.f to center the drawing
-			m_Cells[idx].boundingBox.bottomLeft.x + m_Cells[idx].boundingBox.width / 2.f, 
-			m_Cells[idx].boundingBox.bottomLeft.y + m_Cells[idx].boundingBox.height / 2.f },
+			m_Cells[idx].boundingBox.bottomLeft.x + m_Cells[idx].boundingBox.width / half,
+			m_Cells[idx].boundingBox.bottomLeft.y + m_Cells[idx].boundingBox.height / half },
 			std::to_string(m_Cells[idx].agents.size()).c_str());
 	}
 }

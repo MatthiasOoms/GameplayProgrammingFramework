@@ -49,11 +49,17 @@ Flock::Flock(
 	// Initialize the flock and the memory pool
 	m_Neighbors.resize(m_FlockSize - 1);
 
+	const int maxEntities{ 5000 };
+	m_pCellSpace = new CellSpace(m_WorldSize, m_WorldSize, m_NrPartitionsPerAxis, m_NrPartitionsPerAxis, maxEntities);
+
 	for (size_t idx{}; idx < flockSize; ++idx)
 	{
 		m_Agents[idx] = new SteeringAgent();
 		m_Agents[idx]->SetSteeringBehavior(m_pPrioritySteering);
 		m_Agents[idx]->SetAutoOrient(true);
+		m_Agents[idx]->SetMass(1.f);
+
+		m_pCellSpace->AddAgent(m_Agents[idx]);
 	}
 
 	m_pAgentToEvade->SetSteeringBehavior(m_pWanderBehavior);
@@ -73,10 +79,13 @@ Flock::~Flock()
 	SAFE_DELETE(m_pSeparationBehavior);
 	SAFE_DELETE(m_pVelMatchBehavior);
 
+	SAFE_DELETE(m_pCellSpace);
+
 	for(auto pAgent: m_Agents)
 	{
 		SAFE_DELETE(pAgent);
 	}
+
 	m_Agents.clear();
 	m_Neighbors.clear();
 }
@@ -111,6 +120,15 @@ void Flock::Update(float deltaT)
 		{
 			m_Agents[idx]->TrimToWorld(m_WorldSize);
 		}
+
+
+
+		// Partitioning
+		if (m_UsePartitioning)
+		{
+			m_pCellSpace->AgentPositionChanged(m_Agents[idx], m_Agents[idx]->GetPreviousPosition());
+			m_NrOfNeighbors = m_pCellSpace->GetNrOfNeighbors();
+		}
 	}
 }
 
@@ -126,7 +144,14 @@ void Flock::Render(float deltaT)
 
 	// Enable Debug Rendering if needed
 	if (m_CanDebugRender) // imGUI checkbox
+	{
 		RenderNeighborhood();
+	}
+
+	if (m_UsePartitioning && m_DrawPartitioning)
+	{
+		m_pCellSpace->RenderCells();
+	}
 }
 
 void Flock::UpdateAndRenderUI()
