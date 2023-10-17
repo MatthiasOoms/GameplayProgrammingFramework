@@ -44,23 +44,49 @@ CellSpace::CellSpace(float width, float height, int rows, int cols, int maxEntit
 	m_CellHeight = height / rows;
 
 	//TODO: create the cells
+	for (int idx{}; idx < m_NrOfRows; ++idx)
+	{
+		for (int jdx{}; jdx < m_NrOfCols; ++jdx)
+		{
+			m_Cells.push_back(Cell{ jdx * m_CellWidth, idx * m_CellHeight, m_CellWidth, m_CellHeight });
+		}
+	}
 }
 
 void CellSpace::AddAgent(SteeringAgent* agent)
 {
 	//Add the agent to the correct cell
+	m_Cells[PositionToIndex(agent->GetPosition())].agents.push_back(agent);
 }
 
 void CellSpace::AgentPositionChanged(SteeringAgent* agent, Elite::Vector2 oldPos)
 {
 	// TODO: Check if the agent needs to be moved to another cell.
 	// Use the calculated index for oldPos and currentPos for this
+	const int oldIdx{ PositionToIndex(oldPos) };
+	const int newIdx{ PositionToIndex(agent->GetPosition()) };
+
+	if (newIdx == oldIdx)
+	{
+		return;
+	}
+
+	m_Cells[oldIdx].agents.remove(agent);
+	AddAgent(agent);
 }
 
 void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadius)
 {
 	//TODO: Register the neighbors for the provided agent
 	//Only check the cells that are within the radius of the neighborhood
+	const int currentCell{ PositionToIndex(pAgent->GetPosition()) };
+	const Elite::Vector2 currentPos{ pAgent->GetPosition() };
+
+	// Calculate the bounding cells that should be checked
+	const int minX{ static_cast<int>((currentPos.x - neighborhoodRadius) / m_CellWidth) };
+	const int minY{ static_cast<int>((currentPos.y - neighborhoodRadius) / m_CellWidth) };
+	const int maxX{ static_cast<int>((currentPos.x + neighborhoodRadius) / m_CellWidth) };
+	const int maxY{ static_cast<int>((currentPos.y + neighborhoodRadius) / m_CellWidth) };
 }
 
 void CellSpace::EmptyCells()
