@@ -4,6 +4,7 @@
 #include "../SteeringAgent.h"
 #include "../Steering/SteeringBehaviors.h"
 #include "../CombinedSteering/CombinedSteeringBehaviors.h"
+#include "../SpacePartitioning/SpacePartitioning.h"
 
 using namespace Elite;
 //Constructor & Destructor
@@ -168,8 +169,11 @@ void Flock::UpdateAndRenderUI()
 
 	// Implement ImGUI checkboxes for debug rendering here
 	ImGui::Checkbox("Debug Rendering", &m_CanDebugRender);
-
-	ImGui::Text("Behavior Weights");
+	if (ImGui::Checkbox("Use Space Partitioning", &m_UsePartitioning))
+	{
+		if (m_UsePartitioning) m_pCellSpace->EmptyCells();
+	}
+	ImGui::Checkbox("Draw Space Partitioning", &m_DrawPartitioning);
 	ImGui::Spacing();
 
 	// Implement ImGUI sliders for steering behavior weights here
@@ -181,6 +185,9 @@ void Flock::UpdateAndRenderUI()
 		ImGui::SliderFloat("Seek", &m_pBlendedSteering->GetWeightedBehaviorsRef()[3].weight, 0.f, 1.f, "%.2");
 		ImGui::SliderFloat("Wander", &m_pBlendedSteering->GetWeightedBehaviorsRef()[4].weight, 0.f, 1.f, "%.2");
 	}
+
+	ImGui::Spacing();
+	ImGui::SliderFloat("Neighborhood Radius", &m_NeighborhoodRadius, 5.f, 20.f, "%.2f");
 
 	//End
 	ImGui::PopAllowKeyboardFocus();

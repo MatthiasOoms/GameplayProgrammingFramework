@@ -33,6 +33,7 @@ private:
 	int m_FlockSize = 100;
 
 	Flock* m_pFlock = nullptr;
+	Wander* m_pWanderBehavior = nullptr;
 	SteeringAgent* m_pAgentToEvade = nullptr;
 
 	//C++ make the class non-copyable

@@ -6,6 +6,7 @@ class ISteeringBehavior;
 class SteeringAgent;
 class BlendedSteering;
 class PrioritySteering;
+class CellSpace;
 
 class Flock final
 {
@@ -36,6 +37,10 @@ public:
 private:
 	//Datamembers
 	bool m_CanDebugRender{ false };
+	bool m_UsePartitioning{ false };
+	bool m_DrawPartitioning{ false };
+
+	CellSpace* m_pCellSpace = nullptr;
 
 	int m_FlockSize = 0;
 	std::vector<SteeringAgent*> m_Agents;

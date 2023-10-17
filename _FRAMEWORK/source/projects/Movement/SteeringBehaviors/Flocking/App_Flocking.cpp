@@ -12,6 +12,7 @@ using namespace Elite;
 App_Flocking::~App_Flocking()
 {	
 	SAFE_DELETE(m_pFlock);
+	SAFE_DELETE(m_pWanderBehavior);
 	SAFE_DELETE(m_pAgentToEvade);
 }
 
@@ -22,6 +23,7 @@ void App_Flocking::Start()
 	DEBUGRENDERER2D->GetActiveCamera()->SetCenter(Elite::Vector2(m_TrimWorldSize / 1.5f, m_TrimWorldSize / 2));
 
 	m_pAgentToEvade = new SteeringAgent{};
+	m_pAgentToEvade->SetSteeringBehavior(m_pWanderBehavior);
 	m_pFlock = new Flock(m_FlockSize, m_TrimWorldSize, m_pAgentToEvade, true);
 }
 
