@@ -58,27 +58,30 @@ namespace Elite
 		const float depth = DEBUGRENDERER2D->NextDepthSlice();
 		for (auto node : pGraph->GetAllNodes())
 		{
-			if (options.renderNodes)
+			if (node)
 			{
-				std::string nodeTxt = "";
-				if (options.renderNodesTxt)
-					nodeTxt = GetNodeText(node);
-
-				RenderCircleNode(node->GetPosition(), nodeTxt, DEFAULT_NODE_RADIUS, GetNodeColor(node), depth);
-			}
-
-			if (options.renderConnections)
-			{
-				//Connections
-				for (auto con : pGraph->GetConnectionsFromNode(node->GetId()))
+				if (options.renderNodes)
 				{
-					std::string conTxt = "";
-					if (options.renderConnectionsTxt)
-						conTxt = GetConnectionText(con);
-					Elite::Vector2 fromPos, toPos;
-					fromPos = pGraph->GetNode(con->GetFromNodeId())->GetPosition();
-					toPos = pGraph->GetNode(con->GetToNodeId())->GetPosition();
-					RenderConnection(con, fromPos, toPos, conTxt, GetConnectionColor(con), depth);
+					std::string nodeTxt = "";
+					if (options.renderNodesTxt)
+						nodeTxt = GetNodeText(node);
+
+					RenderCircleNode(node->GetPosition(), nodeTxt, DEFAULT_NODE_RADIUS, GetNodeColor(node), depth);
+				}
+
+				if (options.renderConnections)
+				{
+					//Connections
+					for (auto con : pGraph->GetConnectionsFromNode(node->GetId()))
+					{
+						std::string conTxt = "";
+						if (options.renderConnectionsTxt)
+							conTxt = GetConnectionText(con);
+						Elite::Vector2 fromPos, toPos;
+						fromPos = pGraph->GetNode(con->GetFromNodeId())->GetPosition();
+						toPos = pGraph->GetNode(con->GetToNodeId())->GetPosition();
+						RenderConnection(con, fromPos, toPos, conTxt, GetConnectionColor(con), depth);
+					}
 				}
 			}
 		}
