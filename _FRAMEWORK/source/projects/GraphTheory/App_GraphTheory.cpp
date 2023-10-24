@@ -129,6 +129,10 @@ void App_GraphTheory::UpdateAgentPath(const vector<Elite::GraphNode*>& trail)
 	vector<Vector2> path{};
 	
 	//TODO: convert GraphNode vector to positions vector
+	for (auto node : trail)
+	{
+		path.push_back(node->GetPosition());
+	}
 
 	m_pPathFollowBehavior->SetPath(path);
 	if (path.size() > 0)

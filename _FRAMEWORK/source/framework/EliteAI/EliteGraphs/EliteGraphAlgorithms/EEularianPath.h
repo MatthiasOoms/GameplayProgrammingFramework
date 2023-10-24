@@ -35,7 +35,6 @@ namespace Elite
 
 	inline Eulerianity EulerianPath::IsEulerian() const
 	{
-
 		// If the graph is not connected, there can be no Eulerian Trail
 		if (!IsConnected)
 		{
@@ -79,20 +78,81 @@ namespace Elite
 		auto graphCopy = m_pGraph->Clone();
 		auto path = std::vector<GraphNode*>();
 		int nrOfNodes = graphCopy->GetAmountOfNodes();
+		int currentNodeId{ invalid_node_id };
+		
+		auto activeNodes{ graphCopy->GetAllActiveNodes() };
 
 		// Check if there can be an Euler path
-		// If this graph is not eulerian, return the empty path
-		
 		// Find a valid starting index for the algorithm
+		switch (eulerianity)
+		{
+		case Eulerianity::eulerian:
+			// If no odd connections, get any node
+			currentNodeId = activeNodes[0]->GetId();
+			break;
+
+		case Eulerianity::semiEulerian:
+			// If 2 odd connections
+			for (GraphNode* node : activeNodes)
+			{
+				// Get connections of current node
+				auto connections = m_pGraph->GetConnectionsFromNode(node->GetId());
+				// If amount of connections is uneven
+				if (connections.size()%2 == 1)
+				{
+					currentNodeId = node->GetId();
+				}
+			}
+			break;
+
+		case Eulerianity::notEulerian:
+			// If this graph is not eulerian, return the empty path
+			return path;
+			break;
+		}
 
 		// Start algorithm loop
+		// Make empty stack
 		std::stack<int> nodeStack;
 
+		// While current node has connections OR we have nodes to check
+		while (graphCopy->GetConnectionsFromNode(currentNodeId).size() > 0 || nodeStack.size() > 0)
+		{
+			// Get all connections of current node
+			auto connections{ graphCopy->GetConnectionsFromNode(currentNodeId) };
 
-		std::reverse(path.begin(), path.end()); // reverses order of the path
+			// If I have connections
+			if (connections.size() > 0)
+			{
+				// Put current node on stack
+				nodeStack.push(currentNodeId);
+
+				// Take any neighbour
+				auto neighbourConnection{ connections[0] };
+				// Set as current node
+				currentNodeId = neighbourConnection->GetToNodeId();
+
+				// Get rid of the used connection
+				graphCopy->RemoveConnection(neighbourConnection);
+			}
+			// When no connections
+			else
+			{
+				// Put current node in path
+				path.push_back(m_pGraph->GetNode(currentNodeId));
+				
+				// Take last node in stack as current node
+				currentNodeId = nodeStack.top();
+
+				// Remove last node from the stack
+				nodeStack.pop();
+			}
+		}
+
+		// reverses order of the path
+		std::reverse(path.begin(), path.end()); 
 		return path;
 	}
-
 
 	inline void EulerianPath::VisitAllNodesDFS(const std::vector<GraphNode*>& pNodes, std::vector<bool>& visited, int startIndex ) const
 	{
@@ -114,12 +174,15 @@ namespace Elite
 
 	inline bool EulerianPath::IsConnected() const
 	{
+		// Get all active nodes and create boolean vector
 		auto activeNodes = m_pGraph->GetAllActiveNodes();
 		vector<bool> visitedNodes(m_pGraph->GetAmountOfNodes(), false);
 		
-		
+		// If no active nodes, return false
 		if (activeNodes.size() == 0)
+		{
 			return false;
+		}
 
 		// Choose a node
 		int startNode{ 0 };
@@ -149,6 +212,7 @@ namespace Elite
 			}
 		}
 
+		// If all have been visited, return true
 		return true;
 	}
 
