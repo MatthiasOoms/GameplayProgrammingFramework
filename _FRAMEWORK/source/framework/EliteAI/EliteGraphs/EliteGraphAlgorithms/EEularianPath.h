@@ -104,26 +104,38 @@ namespace Elite
 	inline bool EulerianPath::IsConnected() const
 	{
 		auto activeNodes = m_pGraph->GetAllActiveNodes();
+		vector<bool> visitedNodes(m_pGraph->GetAllActiveNodes().size(), false);
+		
 		if (activeNodes.size() == 0)
 			return false;
 
-		// find a valid starting node that has connections
-		auto node = activeNodes[0];
+		// Choose a node
+		int startNode{ 0 };
+		auto node = activeNodes[startNode];
 
-		// Check all nodes
+		// Go over all nodes
 		for (GraphNode* node : activeNodes)
 		{
 			// If any disconnected nodes, return false
 			int connections = m_pGraph->GetConnectionsFromNode(node).size();
-			if (connections == 0)
+			if (connections <= 0)
 			{
 				return false;
 			}
 		}
 
 		// start a depth-first-search traversal from the node that has at least one connection
+		VisitAllNodesDFS(activeNodes, visitedNodes, startNode);
 
-		// if a node was never visited, this graph is not connected
+		// Go over all active nodes
+		for (size_t idx{}; idx < activeNodes.size(); ++idx)
+		{
+			// if a node was never visited, this graph is not connected, return false
+			if (!visitedNodes[idx])
+			{
+				return false;
+			}
+		}
 	}
 
 }
