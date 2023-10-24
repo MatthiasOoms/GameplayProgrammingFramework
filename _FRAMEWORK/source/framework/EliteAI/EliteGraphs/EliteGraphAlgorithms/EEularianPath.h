@@ -176,7 +176,7 @@ namespace Elite
 	{
 		// Get all active nodes and create boolean vector
 		auto activeNodes = m_pGraph->GetAllActiveNodes();
-		vector<bool> visitedNodes(m_pGraph->GetAmountOfNodes(), false);
+		std::vector<bool> visitedNodes(m_pGraph->GetAmountOfNodes(), false);
 		
 		// If no active nodes, return false
 		if (activeNodes.size() == 0)
