@@ -82,9 +82,12 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 	const Elite::Vector2 currentPos{ pAgent->GetPosition() };
 	const int currentCell{ PositionToIndex(currentPos) };
 
+	std::cout << m_NrOfNeighbors << "AAA" << std::endl;
+
 	// Clear neighbor count and list
 	for (int idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
+		std::cout << idx << "BBB" << std::endl;
 		m_Neighbors[idx] = nullptr;
 	}
 	m_NrOfNeighbors = 0;
@@ -128,6 +131,8 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 				if (distanceSquared < Elite::Square(neighborhoodRadius))
 				{
 					// Add agent to list and increment count
+					// GOES OUT OF BOUNDS
+					// TODO: FIX
 					m_Neighbors[m_NrOfNeighbors++] = pOtherAgent;
 
 					// Draw cirlce above neighbor

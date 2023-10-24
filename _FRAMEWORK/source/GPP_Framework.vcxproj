@@ -183,6 +183,10 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGraphUtilities\EGraphEditor.cpp" />
+    <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGraphUtilities\EGraphRenderer.cpp" />
+    <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraph.cpp" />
+    <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraphNode.cpp" />
     <ClCompile Include="framework\EliteGeometry\EGeometry2DTypes.cpp" />
     <ClCompile Include="framework\EliteInput\EInputManager.cpp" />
     <ClCompile Include="framework\EliteMath\EMatrix2x3.cpp" />
@@ -196,6 +200,7 @@
     <ClCompile Include="framework\EliteWindow\SDLWindow\SDLWindow.cpp" />
     <ClCompile Include="framework\EliteRendering\SDLIntegration\SDLHelpers\gl3w.c" />
     <ClCompile Include="framework\main.cpp" />
+    <ClCompile Include="projects\GraphTheory\App_GraphTheory.cpp" />
     <ClCompile Include="projects\Movement\Sandbox\App_Sandbox.cpp" />
     <ClCompile Include="projects\Movement\Sandbox\SandboxAgent.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\CombinedSteering\App_CombinedSteering.cpp" />
@@ -203,6 +208,7 @@
     <ClCompile Include="projects\Movement\SteeringBehaviors\Flocking\App_Flocking.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\Flocking\Flock.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\Flocking\FlockingSteeringBehaviors.cpp" />
+    <ClCompile Include="projects\Movement\SteeringBehaviors\PathFollow\PathFollowSteeringBehavior.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\SpacePartitioning\SpacePartitioning.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\Steering\App_SteeringBehaviors.cpp" />
     <ClCompile Include="projects\Movement\SteeringBehaviors\Obstacle.cpp" />
@@ -217,6 +223,15 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraphAlgorithms\EEularianPath.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraphNodeFactory\EGraphNodeFactory.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraphUtilities\EGraphEditor.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraphUtilities\EGraphRenderer.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraphUtilities\EGraphVisuals.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraph.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraphConnection.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraphEnums.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraphNode.h" />
     <ClInclude Include="framework\EliteGeometry\EGeometry.h" />
     <ClInclude Include="framework\EliteGeometry\EGeometry2DTypes.h" />
     <ClInclude Include="framework\EliteGeometry\EGeometry2DUtilities.h" />
@@ -254,6 +269,7 @@
     <ClInclude Include="framework\EliteWindow\EWindowBase.h" />
     <ClInclude Include="framework\EliteWindow\SDLWindow\SDLWindow.h" />
     <ClInclude Include="projects\App_Selector.h" />
+    <ClInclude Include="projects\GraphTheory\App_GraphTheory.h" />
     <ClInclude Include="projects\Movement\Sandbox\App_Sandbox.h" />
     <ClInclude Include="projects\Movement\Sandbox\SandboxAgent.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\CombinedSteering\App_CombinedSteering.h" />
@@ -262,6 +278,7 @@
     <ClInclude Include="projects\Movement\SteeringBehaviors\Flocking\Flock.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\Flocking\FlockingSteeringBehaviors.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\Obstacle.h" />
+    <ClInclude Include="projects\Movement\SteeringBehaviors\PathFollow\PathFollowSteeringBehavior.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\SpacePartitioning\SpacePartitioning.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\SteeringAgent.h" />
     <ClInclude Include="projects\Movement\SteeringBehaviors\SteeringHelpers.h" />

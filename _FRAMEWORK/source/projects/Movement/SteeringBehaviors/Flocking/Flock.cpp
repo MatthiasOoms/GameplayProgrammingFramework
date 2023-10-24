@@ -121,8 +121,6 @@ void Flock::Update(float deltaT)
 			m_Agents[idx]->TrimToWorld(m_WorldSize);
 		}
 
-
-
 		// Partitioning
 		if (m_UsePartitioning)
 		{
@@ -237,13 +235,13 @@ void Flock::RenderNeighborhood()
 
 void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 {
+	m_NrOfNeighbors = 0;
+
 	if (m_UsePartitioning)
 	{
 		m_pCellSpace->RegisterNeighbors(pAgent, m_NeighborhoodRadius);
 		return;
 	}
-
-	m_NrOfNeighbors = 0;
 
 	for (size_t idx{}; idx < m_FlockSize; ++idx)
 	{
@@ -251,8 +249,7 @@ void Flock::RegisterNeighbors(SteeringAgent* pAgent)
 		{
 			if ((pAgent->GetPosition() - m_Agents[idx]->GetPosition()).Magnitude() < m_NeighborhoodRadius)
 			{
-				m_Neighbors[m_NrOfNeighbors] = m_Agents[idx];
-				++m_NrOfNeighbors;
+				m_Neighbors[m_NrOfNeighbors++] = m_Agents[idx];
 			}
 		}
 	}

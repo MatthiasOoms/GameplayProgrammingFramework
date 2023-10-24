@@ -96,6 +96,9 @@ public:
 	//Arrive Behaviour
 	SteeringOutput CalculateSteering(float deltaT, SteeringAgent* pAgent) override;
 
+	void SetTargetRadius(float targetRadius) { m_TargetRadius = targetRadius; }
+	void SetSlowRadius(float slowRadius) { m_SlowRadius = slowRadius; }
+
 private:
 	float m_SlowRadius{ 15.f };
 	float m_TargetRadius{ 3.f };

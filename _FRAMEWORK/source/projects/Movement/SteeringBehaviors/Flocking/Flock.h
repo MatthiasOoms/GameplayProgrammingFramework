@@ -37,7 +37,7 @@ public:
 private:
 	//Datamembers
 	bool m_CanDebugRender{ false };
-	bool m_UsePartitioning{ false };
+	bool m_UsePartitioning{ true };
 	bool m_DrawPartitioning{ false };
 
 	const int m_NrPartitionsPerAxis{ 25 };
