@@ -36,7 +36,7 @@ namespace Elite
 	inline Eulerianity EulerianPath::IsEulerian() const
 	{
 		// If the graph is not connected, there can be no Eulerian Trail
-		if (!IsConnected)
+		if (!IsConnected())
 		{
 			return Eulerianity::notEulerian;
 		}

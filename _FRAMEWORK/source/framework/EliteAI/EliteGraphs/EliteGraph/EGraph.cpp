@@ -225,6 +225,12 @@ const vector<GraphNode*>& Graph::GetAllActiveNodes() const
 	return m_pActiveNodes;
 }
 
+const std::vector<GraphNode*>& Elite::Graph::GetAllNodes() const
+{
+	// TODO: insert return statement here
+	return m_pNodes;
+}
+
 //== CONNECTIONS ==
 
 
