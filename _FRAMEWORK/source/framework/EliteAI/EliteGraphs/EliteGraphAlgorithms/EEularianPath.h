@@ -97,14 +97,26 @@ namespace Elite
 	inline void EulerianPath::VisitAllNodesDFS(const std::vector<GraphNode*>& pNodes, std::vector<bool>& visited, int startIndex ) const
 	{
 		// mark the visited node
+		visited[startIndex] = true;
 
 		// recursively visit any valid connected nodes that were not visited before
+		// Go over all Connections
+		for (auto connection : m_pGraph->GetConnectionsFromNode(startIndex))
+		{
+			// If the node has never been visited
+			if (!visited[connection->GetToNodeId()])
+			{
+				// Go over all of its connections
+				VisitAllNodesDFS(pNodes, visited, connection->GetToNodeId());
+			}
+		}
 	}
 
 	inline bool EulerianPath::IsConnected() const
 	{
 		auto activeNodes = m_pGraph->GetAllActiveNodes();
-		vector<bool> visitedNodes(m_pGraph->GetAllActiveNodes().size(), false);
+		vector<bool> visitedNodes(m_pGraph->GetAmountOfNodes(), false);
+		
 		
 		if (activeNodes.size() == 0)
 			return false;
@@ -125,17 +137,19 @@ namespace Elite
 		}
 
 		// start a depth-first-search traversal from the node that has at least one connection
-		VisitAllNodesDFS(activeNodes, visitedNodes, startNode);
+		VisitAllNodesDFS(activeNodes, visitedNodes, node->GetId());
 
 		// Go over all active nodes
 		for (size_t idx{}; idx < activeNodes.size(); ++idx)
 		{
 			// if a node was never visited, this graph is not connected, return false
-			if (!visitedNodes[idx])
+			if (!visitedNodes[activeNodes[idx]->GetId()])
 			{
 				return false;
 			}
 		}
+
+		return true;
 	}
 
 }
