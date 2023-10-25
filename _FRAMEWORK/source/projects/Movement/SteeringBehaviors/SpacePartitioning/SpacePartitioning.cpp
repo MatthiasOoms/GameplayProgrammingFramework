@@ -185,7 +185,7 @@ void CellSpace::RenderCells() const
 
 int CellSpace::PositionToIndex(const Elite::Vector2 pos) const
 {
-	//TODO: Calculate the index of the cell based on the position
+	// Calculate the index of the cell based on the position
 	int x = static_cast<int>(pos.x) % static_cast<int>(m_CellWidth);
 	int y = static_cast<int>(pos.y) / m_CellHeight;
 

@@ -208,7 +208,7 @@ void App_SteeringBehaviors::Update(float deltaTime)
 				ImGui::Text(" Behavior: ");
 				ImGui::SameLine();
 				ImGui::PushItemWidth(100);
-				//TODO: ADD Extra steering behaviors here, separated by "\0". Order must be the same as in the BehaviorTypes enum.
+				// ADD Extra steering behaviors here, separated by "\0". Order must be the same as in the BehaviorTypes enum.
 				if (ImGui::Combo("", &a.SelectedBehavior, 
 					"Seek\0Wander\0Flee\0Arrive\0Face\0Pursuit\0Evade", 4))
 				{
