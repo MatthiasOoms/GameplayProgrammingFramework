@@ -174,9 +174,8 @@ namespace Elite
 
 	inline bool EulerianPath::IsConnected() const
 	{
-		// Get all active nodes and create boolean vector
+		// Get all active nodes
 		auto activeNodes = m_pGraph->GetAllActiveNodes();
-		std::vector<bool> visitedNodes(m_pGraph->GetAmountOfNodes(), false);
 		
 		// If no active nodes, return false
 		if (activeNodes.size() == 0)
@@ -199,6 +198,8 @@ namespace Elite
 			}
 		}
 
+		// Create boolean vector with size of AmountOfNodes
+		std::vector<bool> visitedNodes(m_pGraph->GetAmountOfNodes(), false);
 		// start a depth-first-search traversal from the node that has at least one connection
 		VisitAllNodesDFS(activeNodes, visitedNodes, node->GetId());
 

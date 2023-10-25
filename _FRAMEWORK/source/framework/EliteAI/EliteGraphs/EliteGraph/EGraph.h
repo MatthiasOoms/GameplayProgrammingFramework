@@ -34,7 +34,6 @@ namespace Elite
 		int AddNode(GraphNode* pNode);
 		void RemoveNode(int nodeId);
 		const std::vector<GraphNode*>& GetAllActiveNodes() const;
-		const std::vector<GraphNode*>& GetAllNodes() const;
 
 		//Connections
 		void AddConnection(GraphConnection* pConnection);
