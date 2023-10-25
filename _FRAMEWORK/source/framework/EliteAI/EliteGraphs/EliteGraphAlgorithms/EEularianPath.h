@@ -204,10 +204,10 @@ namespace Elite
 		VisitAllNodesDFS(activeNodes, visitedNodes, node->GetId());
 
 		// Go over all active nodes
-		for (size_t idx{}; idx < activeNodes.size(); ++idx)
+		for (GraphNode* node : activeNodes)
 		{
 			// if a node was never visited, this graph is not connected, return false
-			if (!visitedNodes[activeNodes[idx]->GetId()])
+			if (!visitedNodes[node->GetId()])
 			{
 				return false;
 			}
