@@ -148,6 +148,8 @@ namespace Elite
 				nodeStack.pop();
 			}
 		}
+		// Add final node
+		path.push_back(m_pGraph->GetNode(currentNodeId));
 
 		// reverses order of the path
 		std::reverse(path.begin(), path.end()); 

@@ -6,7 +6,7 @@
 //#define ActiveApp_SteeringBehaviors
 //#define ActiveApp_CombinedSteering
 //#define ActiveApp_Flocking
-//#define ActiveApp_GraphTheory
+#define ActiveApp_GraphTheory
 //#define ActiveApp_AStar
 
 //---------- Registered Applications -----------
