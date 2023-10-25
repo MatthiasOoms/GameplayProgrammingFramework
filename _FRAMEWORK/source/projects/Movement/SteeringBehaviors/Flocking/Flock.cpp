@@ -37,8 +37,6 @@ Flock::Flock(
 		BlendedSteering::WeightedBehavior{m_pWanderBehavior, 1/weights}
 	});
 
-	// TODO: Doesn't always evade when it needs to, fix this
-	// Try using less agents to see when it doesn't work
 	m_pPrioritySteering = new PrioritySteering({
 		{m_pEvadeBehavior},
 		{m_pBlendedSteering}
@@ -144,11 +142,10 @@ void Flock::Render(float deltaT)
 	if (m_CanDebugRender) // imGUI checkbox
 	{
 		RenderNeighborhood();
-	}
-
-	if (m_UsePartitioning && m_DrawPartitioning)
-	{
-		m_pCellSpace->RenderCells();
+		if (m_UsePartitioning && m_DrawPartitioning)
+		{
+			m_pCellSpace->RenderCells();
+		}
 	}
 }
 

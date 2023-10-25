@@ -39,11 +39,11 @@ CellSpace::CellSpace(float width, float height, int rows, int cols, int maxEntit
 	, m_Neighbors(maxEntities)
 	, m_NrOfNeighbors(0)
 {
-	//Calculate bounds of a cell
+	// Calculate bounds of a cell
 	m_CellWidth = width / cols;
 	m_CellHeight = height / rows;
 
-	//TODO: create the cells
+	// Create the cell grid
 	for (int idx{}; idx < m_NrOfRows; ++idx)
 	{
 		for (int jdx{}; jdx < m_NrOfCols; ++jdx)
@@ -61,7 +61,7 @@ void CellSpace::AddAgent(SteeringAgent* agent)
 
 void CellSpace::AgentPositionChanged(SteeringAgent* agent, Elite::Vector2 oldPos)
 {
-	// TODO: Check if the agent needs to be moved to another cell.
+	// Check if the agent needs to be moved to another cell.
 	// Use the calculated index for oldPos and currentPos for this
 	const int oldIdx{ PositionToIndex(oldPos) };
 	const int newIdx{ PositionToIndex(agent->GetPosition()) };
@@ -77,8 +77,8 @@ void CellSpace::AgentPositionChanged(SteeringAgent* agent, Elite::Vector2 oldPos
 
 void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadius)
 {
-	//TODO: Register the neighbors for the provided agent
-	//Only check the cells that are within the radius of the neighborhood
+	// Register the neighbors for the provided agent
+	// Only check the cells that are within the radius of the neighborhood
 	const Elite::Vector2 currentPos{ pAgent->GetPosition() };
 	const int currentCell{ PositionToIndex(currentPos) };
 
@@ -131,8 +131,6 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 				if (distanceSquared < Elite::Square(neighborhoodRadius))
 				{
 					// Add agent to list and increment count
-					// GOES OUT OF BOUNDS
-					// TODO: FIX
 					m_Neighbors[m_NrOfNeighbors++] = pOtherAgent;
 
 					// Draw cirlce above neighbor
@@ -163,7 +161,7 @@ void CellSpace::EmptyCells()
 
 void CellSpace::RenderCells() const
 {
-	//TODO: Render the cells with the number of agents inside of it
+	//Render the cells with the number of agents inside of it
 	//TIP: use DEBUGRENDERER2D->DrawPolygon(...) and Cell::GetRectPoints())
 	//TIP: use DEBUGRENDERER2D->DrawString(...) 
 
@@ -172,8 +170,11 @@ void CellSpace::RenderCells() const
 		const std::vector<Elite::Vector2> rectPoints{ m_Cells[idx].GetRectPoints() };
 		const float half{ 2.f };
 
+		// Draw cells
 		DEBUGRENDERER2D->DrawPolygon(rectPoints.data(), rectPoints.size(), {1.f, 0.f, 0.f}, 0.f);
 
+		// Draw agent count
+		// TODO: Fix Draw agent count
 		DEBUGRENDERER2D->DrawString(Elite::Vector2{
 			// / 2.f to center the drawing
 			m_Cells[idx].boundingBox.bottomLeft.x + m_Cells[idx].boundingBox.width / half,

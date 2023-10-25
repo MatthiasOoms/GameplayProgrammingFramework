@@ -211,9 +211,9 @@ SteeringOutput Pursuit::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 //****
 SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 {
-	///////////////////////////////////// MY EVADE
 	SteeringOutput steering = {};
 
+	// Get direction
 	Vector2 dir{ m_Target.Position - pAgent->GetPosition() };
 	float distance{ dir.Normalize() };
 
@@ -228,52 +228,14 @@ SteeringOutput Evade::CalculateSteering(float deltaT, SteeringAgent* pAgent)
 	float time{ distance / pAgent->GetMaxLinearSpeed() };
 	m_Target = m_Target.Position + m_Target.LinearVelocity * time;
 
+	// Debug drawing
 	if (pAgent->GetDebugRenderingEnabled())
 	{
 		DEBUGRENDERER2D->DrawDirection(pAgent->GetPosition(), steering.LinearVelocity, 10.f, { 0.f, 1.f, 0.f });
 		DEBUGRENDERER2D->DrawCircle(m_Target.Position, 3, { 1.f, 0.f, 0.f }, 0.f);
 	}
 
+	// Set velocity
 	steering.LinearVelocity = -dir * pAgent->GetMaxLinearSpeed();
 	return steering;
-
-
-
-
-	// TODO: Fix Evade, is broken
-
-	/////////////////////////////////////////// TEACHER'S EVADE
-	/*SteeringOutput steering = {};
-
-	float distanceSquared{ m_Target.Position.DistanceSquared(pAgent->GetPosition()) };
-	if (distanceSquared > Square(m_EvadeRadius))
-	{
-		steering.IsValid = false;
-		
-		if (pAgent->GetDebugRenderingEnabled())
-		{
-			DEBUGRENDERER2D->DrawCircle(pAgent->GetPosition(), m_EvadeRadius, { 0.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
-		}
-
-		return steering;
-	}
-
-	float distance{ sqrtf(distanceSquared) };
-	float time{ distance / pAgent->GetMaxLinearSpeed() };
-
-	Vector2 predictPos{ m_Target.Position + m_Target.LinearVelocity * time };
-
-	m_Target.Position = predictPos;
-
-	if (pAgent->GetDebugRenderingEnabled())
-	{
-		DEBUGRENDERER2D->DrawPoint(predictPos, 5.f, { 1.f, 0.f, 1.f }, DEBUGRENDERER2D->NextDepthSlice());
-	}
-
-	Vector2 dir{ m_Target.Position - pAgent->GetPosition() };
-	dir.Normalize();
-
-	steering.LinearVelocity = -dir * pAgent->GetMaxLinearSpeed();
-
-	return steering;*/
 }
