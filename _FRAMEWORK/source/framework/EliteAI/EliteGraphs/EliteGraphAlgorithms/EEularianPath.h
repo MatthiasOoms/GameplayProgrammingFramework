@@ -98,13 +98,13 @@ namespace Elite
 				// Get connections of current node
 				auto connections = m_pGraph->GetConnectionsFromNode(node->GetId());
 				// If amount of connections is uneven
-				if (connections.size()%2 == 1)
+				if (connections.size() & 1)
 				{
 					currentNodeId = node->GetId();
+					break;
 				}
 			}
 			break;
-
 		case Eulerianity::notEulerian:
 			// If this graph is not eulerian, return the empty path
 			return path;
@@ -216,5 +216,4 @@ namespace Elite
 		// If all have been visited, return true
 		return true;
 	}
-
 }
