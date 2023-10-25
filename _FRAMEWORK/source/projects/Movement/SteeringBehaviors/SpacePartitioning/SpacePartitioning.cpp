@@ -80,14 +80,10 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 	// Register the neighbors for the provided agent
 	// Only check the cells that are within the radius of the neighborhood
 	const Elite::Vector2 currentPos{ pAgent->GetPosition() };
-	const int currentCell{ PositionToIndex(currentPos) };
-
-	std::cout << m_NrOfNeighbors << "AAA" << std::endl;
 
 	// Clear neighbor count and list
 	for (int idx{}; idx < m_NrOfNeighbors; ++idx)
 	{
-		std::cout << idx << "BBB" << std::endl;
 		m_Neighbors[idx] = nullptr;
 	}
 	m_NrOfNeighbors = 0;
@@ -107,12 +103,12 @@ void CellSpace::RegisterNeighbors(SteeringAgent* pAgent, float neighborhoodRadiu
 	if (topRight.y > m_NrOfRows * m_CellHeight) topRight.y = 0;
 
 	// Go over cells within radius
-	for (size_t col{}; col < (neighborhoodRadius * 2) / m_NrOfCols; ++col)
+	for (size_t col{}; col < m_NrOfCols; ++col)
 	{
-		for (size_t row{}; row < (neighborhoodRadius * 2) / m_NrOfRows; ++row)
+		for (size_t row{}; row < m_NrOfRows; ++row)
 		{
 			// Get data of the current cell
-			const Elite::Vector2 pos{ (float)col, (float)row };
+			const Elite::Vector2 pos{ col * m_CellWidth, row * m_CellHeight };
 			const Cell& pCell{ m_Cells[PositionToIndex(pos)] };
 			const std::list<SteeringAgent*>& pAgents{ pCell.agents };
 
@@ -186,7 +182,7 @@ void CellSpace::RenderCells() const
 int CellSpace::PositionToIndex(const Elite::Vector2 pos) const
 {
 	// Calculate the index of the cell based on the position
-	int x = static_cast<int>(pos.x) % static_cast<int>(m_CellWidth);
+	int x = static_cast<int>(pos.x) / m_CellWidth;
 	int y = static_cast<int>(pos.y) / m_CellHeight;
 
 	// Stay within bounds
