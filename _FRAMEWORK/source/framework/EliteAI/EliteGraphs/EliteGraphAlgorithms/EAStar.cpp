@@ -17,33 +17,31 @@ std::vector<GraphNode*>AStar::FindPath(GraphNode* pStartNode, GraphNode* pGoalNo
 	// List with closed nodes
 	std::list<NodeRecord> closedList{};
 
-	NodeRecord currentNodeRecord{ pStartNode };
-	currentNodeRecord.pConnection = nullptr;
-	currentNodeRecord.estimatedTotalCost = GetHeuristicCost(pStartNode, pGoalNode);
-	currentNodeRecord.costSoFar = 0;
-
-	// Add start node to open Queue
+	// Create first record and add to open List
+	NodeRecord currentNodeRecord{ pStartNode, nullptr, 0.f, GetHeuristicCost(pStartNode, pGoalNode) };
 	openList.push_back(currentNodeRecord);
 
 	// While there's open nodes
 	while (!openList.empty())
 	{
-		// Get best NodeRecord
+		// Get NodeRecord with lowest estimatedTotalCost
 		currentNodeRecord = *std::min_element(openList.begin(), openList.end());
 		
-		// If current node is connected to GoalNode
-		if (currentNodeRecord.pConnection->GetToNodeId() == pGoalNode->GetId())
+		// If current node is GoalNode
+		if (currentNodeRecord.pNode == pGoalNode)
 		{
-			continue;
+			break;
 		}
 		
 		// Get connections and loop over them
-		auto connections{ m_pGraph->GetConnectionsFromNode(currentNodeRecord.pNode->GetId()) };
-		for (GraphConnection* connection : connections)
+		for (GraphConnection* connection : m_pGraph->GetConnectionsFromNode(currentNodeRecord.pNode->GetId()))
 		{
-			// Get next node and calculate cost
+			// Get the node this connection points to
 			GraphNode* pNextNode{ m_pGraph->GetNode(connection->GetToNodeId()) };
-			int costSoFar = currentNodeRecord.costSoFar + connection->GetCost();
+			const float costSoFar = currentNodeRecord.costSoFar + connection->GetCost();
+
+			// Is this connection cheaper?
+			bool isOldCheaper{ false };
 
 			// Go over all checked nodes
 			for (const NodeRecord& record : closedList)
@@ -51,17 +49,24 @@ std::vector<GraphNode*>AStar::FindPath(GraphNode* pStartNode, GraphNode* pGoalNo
 				// If next node has already been checked
 				if (pNextNode == record.pNode)
 				{
-					// If saved cost is cheaper, check next connection
-					if (record.costSoFar < costSoFar)
+					// If old connection is cheaper, do nothing
+					if (record.costSoFar <= costSoFar)
 					{
-						continue;
+						// Go to next connection
+						isOldCheaper = true;
+						break;
 					}
-					// If saved cost is more expensive, remove the saved record
-					else
-					{
-						closedList.remove(record);
-					}
+					// When new connection is cheaper, remove, don't check further nodes
+					closedList.erase(std::remove(closedList.begin(), closedList.end(), record));
+					break;
 				}
+			}
+
+			// If an old connection is cheaper
+			if (isOldCheaper)
+			{
+				// Continue to the next connection
+				continue;
 			}
 
 			// Go over all nodes in openList
@@ -70,24 +75,49 @@ std::vector<GraphNode*>AStar::FindPath(GraphNode* pStartNode, GraphNode* pGoalNo
 				// See if node is in openlist
 				if (pNextNode == record.pNode)
 				{
-					// If cost in openList is cheaper, do nothing
-					if (record.costSoFar < costSoFar)
+					// If new connection is more expensive
+					if (record.costSoFar <= costSoFar)
 					{
-						continue;
+						// Go to next connection
+						isOldCheaper = true;
+						break;
 					}
-					// If cost in openList is more expensive, remove it from the list
-					else
-					{
-						closedList.remove(record);
-					}
+					// When new connection is cheaper, remove, don't check further nodes
+					openList.erase(std::remove(openList.begin(), openList.end(), record));
+					break;
 				}
 			}
+
+			// If an old connection is cheaper
+			if (isOldCheaper)
+			{
+				// Continue to the next connection
+				continue;
+			}
+
+			// make record of next node
+			openList.push_back(NodeRecord{ pNextNode, connection, costSoFar, costSoFar + GetHeuristicCost(pNextNode, pGoalNode) });
 		}
+
 		// Move current node from open to closed list
-		openList.remove(currentNodeRecord);
+		openList.erase(std::remove(openList.begin(), openList.end(), currentNodeRecord));
 		closedList.push_back(currentNodeRecord);
 	}
 
+	// if the goal has not been reached after going over all openlist nodes
+	if (currentNodeRecord.pNode != pGoalNode)
+	{
+		// Go over all existing records to find the closest node to the goal
+		for (const NodeRecord& record : closedList)
+		{
+			if (currentNodeRecord.estimatedTotalCost - record.costSoFar > record.estimatedTotalCost - record.costSoFar)
+			{
+				currentNodeRecord = record;
+			}
+		}
+	}
+
+	// Reconstruct path from goal or closest point
 	while (currentNodeRecord.pNode != pStartNode)
 	{
 		// Add current node to path
@@ -100,13 +130,13 @@ std::vector<GraphNode*>AStar::FindPath(GraphNode* pStartNode, GraphNode* pGoalNo
 			if (currentNodeRecord.pConnection->GetFromNodeId() == record.pNode->GetId())
 			{
 				currentNodeRecord = record;
-				continue;
+				break;
 			}
 		}
 	}
 
 	// Add final node to path
-	path.push_back(currentNodeRecord.pNode);
+	path.push_back(pStartNode);
 
 	// Reverse
 	std::reverse(path.begin(), path.end());
