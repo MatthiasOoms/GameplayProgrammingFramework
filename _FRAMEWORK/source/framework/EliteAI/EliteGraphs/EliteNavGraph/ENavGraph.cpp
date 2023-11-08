@@ -81,13 +81,32 @@ void NavGraph::CreateNavigationGraph()
 
 	//2  Now that every node is created, connect the nodes that share the same triangle (for each triangle, ... )
 	std::vector<Triangle*> triangles{ m_pNavMeshPolygon->GetTriangles() };
+
 	for (Triangle* triangle : triangles)
 	{
+		std::vector<int> nodeIds{};
+		std::vector<GraphConnection*> connections{};
+
+		// Get all nodes of this triangle
 		for (int lineIdx : triangle->metaData.IndexLines)
 		{
-			int nodeId = GetNodeIdFromLineIndex(lineIdx);
+			int id{ GetNodeIdFromLineIndex(lineIdx) };
+			if (id != invalid_node_id)
+			{
+				nodeIds.push_back(id);
+			}
+		}
 
-			// Connect the nodes
+		// If 2 or more nodes, make 1 connection
+		if (nodeIds.size() >= 2)
+		{
+			AddConnection(new GraphConnection{ nodeIds[0], nodeIds[1] });
+			// If 3 nodes, connect all
+			if (nodeIds.size() == 3)
+			{
+				AddConnection(new GraphConnection{ nodeIds[1], nodeIds[2] });
+				AddConnection(new GraphConnection{ nodeIds[2], nodeIds[0] });
+			}
 		}
 	}
 

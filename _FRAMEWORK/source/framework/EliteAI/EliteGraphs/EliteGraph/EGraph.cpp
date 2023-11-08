@@ -246,7 +246,6 @@ void Graph::AddConnection(GraphConnection* pConnection)
 		m_pConnections[pConnection->GetToNodeId()].push_back(oppositeConn);
 		++m_amountConnections;
 	}
-
 }
 
 
