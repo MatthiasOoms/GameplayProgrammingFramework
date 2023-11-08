@@ -110,7 +110,9 @@ std::vector<GraphNode*>AStar::FindPath(GraphNode* pStartNode, GraphNode* pGoalNo
 		// Go over all existing records to find the closest node to the goal
 		for (const NodeRecord& record : closedList)
 		{
-			if (currentNodeRecord.estimatedTotalCost - record.costSoFar > record.estimatedTotalCost - record.costSoFar)
+			// If the heuristic cost of the current node is higher than that of the checked node
+			// Override currentNodeRecord with the node we're going over
+			if (currentNodeRecord.estimatedTotalCost - currentNodeRecord.costSoFar > record.estimatedTotalCost - record.costSoFar)
 			{
 				currentNodeRecord = record;
 			}
