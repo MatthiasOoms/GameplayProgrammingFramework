@@ -69,8 +69,27 @@ Elite::Polygon* NavGraph::GetNavMeshPolygon() const
 void NavGraph::CreateNavigationGraph()
 {
 	//1. Go over all the edges of the navigationmesh and create a node on the center of each edge
+	std::vector<Line*> lines{ m_pNavMeshPolygon->GetLines() };
+	for (Line* line : lines)
+	{
+		if (m_pNavMeshPolygon->GetTrianglesFromLineIndex(line->index).size() == 2)
+		{
+			// * 0.5f is cheaper than / 2 for compiler
+			AddNode(new NavGraphNode(line->index, (line->p1 + line->p2) * 0.5f));
+		}
+	}
 
 	//2  Now that every node is created, connect the nodes that share the same triangle (for each triangle, ... )
+	std::vector<Triangle*> triangles{ m_pNavMeshPolygon->GetTriangles() };
+	for (Triangle* triangle : triangles)
+	{
+		for (int lineIdx : triangle->metaData.IndexLines)
+		{
+			int nodeId = GetNodeIdFromLineIndex(lineIdx);
+
+			// Connect the nodes
+		}
+	}
 
 	//3. Set the connections cost to the actual distance
 	SetConnectionCostsToDistances();
