@@ -75,18 +75,18 @@ std::vector<Vector2> NavMeshPathfinding::FindPath(Vector2 startPos, Vector2 endP
 	AStar pathfinder{ pGraphClone.get(), heuristic };
 
 	// Get all nodes on path
-	std::vector<GraphNode*> temp{ pathfinder.FindPath(startNode, endNode) };
+	std::vector<GraphNode*> nodes{ pathfinder.FindPath(startNode, endNode) };
 	// Get all positions of nodes
-	for (size_t idx{}; idx < temp.size(); ++idx)
+	for (size_t idx{}; idx < nodes.size(); ++idx)
 	{
 		// Store path positions
-		finalPath.push_back(temp[idx]->GetPosition());
+		finalPath.push_back(nodes[idx]->GetPosition());
 	}
 	debugNodePositions = finalPath;
 
 	//Run optimiser on new graph, MAKE SURE the AStar path is working properly before starting the following section:
-	//m_Portals = SSFA::FindPortals(nodes, m_pNavGraph->GetNavMeshPolygon());
-	//finalPath = SSFA::OptimizePortals(m_Portals);
+	debugPortals = SSFA::FindPortals(nodes, pNavGraph->GetNavMeshPolygon());
+	finalPath = SSFA::OptimizePortals(debugPortals);
 
 	return finalPath;
 }

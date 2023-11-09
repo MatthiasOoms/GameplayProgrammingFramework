@@ -70,26 +70,78 @@ namespace Elite
 			Vector2 rightLeg = portals[rightLegIdx].Line.p1 - apexPos;
 			Vector2 leftLeg = portals[leftLegIdx].Line.p2 - apexPos;
 
+			// Add first point
+			vPath.push_back(apexPos);
+
 			for (unsigned int portalIdx = 1; portalIdx < amtPortals; ++portalIdx)
 			{
 				//Local
+				// Get current portal and store
 				const auto& portal = portals[portalIdx];
 
 				//--- RIGHT CHECK ---
 				//1. See if moving funnel inwards - RIGHT
-
+				Vector2 newRightLeg{ portal.Line.p1 - apexPos };
+				if (newRightLeg.Cross(rightLeg) > 0)
+				{
 					//2. See if new line degenerates a line segment - RIGHT
+					if (newRightLeg.Cross(leftLeg) <= 0 || newRightLeg == apexPos)
+					{
+						rightLeg = newRightLeg;
+						rightLegIdx = portalIdx;
+					}
+					else
+					{
+						apexPos += leftLeg;
+						apexIdx = leftLegIdx;
+						portalIdx = leftLegIdx + 1;
+						leftLegIdx = portalIdx;
+						rightLegIdx = portalIdx;
 
+						vPath.push_back(apexPos);
+
+						if (portalIdx < amtPortals)
+						{
+							rightLeg = portals[rightLegIdx].Line.p1 - apexPos;
+							leftLeg = portals[leftLegIdx].Line.p2 - apexPos;
+							continue;
+						}
+					}
+				}
 
 				//--- LEFT CHECK ---
 				//1. See if moving funnel inwards - LEFT
-
+				Vector2 newLeftLeg{ portal.Line.p2 - apexPos };
+				if (newLeftLeg.Cross(rightLeg) <= 0)
+				{
 					//2. See if new line degenerates a line segment - LEFT
+					if (newLeftLeg.Cross(leftLeg) > 0 || newLeftLeg == apexPos)
+					{
+						leftLeg = newLeftLeg;
+						leftLegIdx = portalIdx;
+					}
+					else
+					{
+						apexPos += rightLeg;
+						apexIdx = rightLegIdx;
+						portalIdx = rightLegIdx + 1;
+						leftLegIdx = portalIdx;
+						rightLegIdx = portalIdx;
 
+						vPath.push_back(apexPos);
+
+						if (portalIdx < amtPortals)
+						{
+							rightLeg = portals[rightLegIdx].Line.p1 - apexPos;
+							leftLeg = portals[leftLegIdx].Line.p2 - apexPos;
+							continue;
+						}
+					}
+				}
 			}
 
 			// Add last path point (You can use the last portal p1 or p2 points as both are equal to the endPoint of the path
-
+			vPath.push_back(portals[amtPortals - 1].Line.p1);
 			return vPath;
 		}
 	private:
