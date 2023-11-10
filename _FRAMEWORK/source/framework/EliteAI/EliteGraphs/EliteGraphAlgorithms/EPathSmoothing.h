@@ -82,24 +82,29 @@ namespace Elite
 				//--- RIGHT CHECK ---
 				//1. See if moving funnel inwards - RIGHT
 				Vector2 newRightLeg{ portal.Line.p1 - apexPos };
-				if (newRightLeg.Cross(rightLeg) > 0)
+				if (rightLeg.Cross(newRightLeg) >= 0)
 				{
 					//2. See if new line degenerates a line segment - RIGHT
-					if (newRightLeg.Cross(leftLeg) <= 0 || newRightLeg == apexPos)
+					if (leftLeg.Cross(newRightLeg) <= 0)
 					{
 						rightLeg = newRightLeg;
 						rightLegIdx = portalIdx;
 					}
 					else
 					{
+						// update apex
 						apexPos += leftLeg;
 						apexIdx = leftLegIdx;
+						// Update portalIdx
 						portalIdx = leftLegIdx + 1;
+						// Update legIdxs
 						leftLegIdx = portalIdx;
 						rightLegIdx = portalIdx;
 
+						// Store current apexPos in path
 						vPath.push_back(apexPos);
 
+						// If the new portalIdx is within range, calculate new legs
 						if (portalIdx < amtPortals)
 						{
 							rightLeg = portals[rightLegIdx].Line.p1 - apexPos;
@@ -112,24 +117,29 @@ namespace Elite
 				//--- LEFT CHECK ---
 				//1. See if moving funnel inwards - LEFT
 				Vector2 newLeftLeg{ portal.Line.p2 - apexPos };
-				if (newLeftLeg.Cross(rightLeg) <= 0)
+				if (newLeftLeg.Cross(leftLeg) >= 0)
 				{
 					//2. See if new line degenerates a line segment - LEFT
-					if (newLeftLeg.Cross(leftLeg) > 0 || newLeftLeg == apexPos)
+					if (newLeftLeg.Cross(rightLeg) <= 0)
 					{
 						leftLeg = newLeftLeg;
 						leftLegIdx = portalIdx;
 					}
 					else
 					{
+						// update apex
 						apexPos += rightLeg;
 						apexIdx = rightLegIdx;
+						// Update portalIdx
 						portalIdx = rightLegIdx + 1;
+						// Update legIdxs
 						leftLegIdx = portalIdx;
 						rightLegIdx = portalIdx;
 
+						// Store current apexPos in path
 						vPath.push_back(apexPos);
 
+						// If the new portalIdx is within range, calculate new legs
 						if (portalIdx < amtPortals)
 						{
 							rightLeg = portals[rightLegIdx].Line.p1 - apexPos;
