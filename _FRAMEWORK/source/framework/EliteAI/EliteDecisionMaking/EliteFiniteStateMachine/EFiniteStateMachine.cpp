@@ -32,13 +32,26 @@ void FiniteStateMachine::Update(float deltaTime)
 {
     // FSM TODO:
     //TODO 4: Look if 1 or more condition exists for the current state that we are in
-    //Tip: Check the transitions map for a TransitionState pair    
-
+    //Tip: Check the transitions map for a TransitionState pair
     //TODO 5: if a TransitionState exists
+    if (m_Transitions[m_pCurrentState].size() > 0)
+    {
         //TODO 6: Loop over all the TransitionState pairs
+        for (TransitionStatePair pair : m_Transitions[m_pCurrentState])
+        {
             //TODO 7: If the Evaluate function of the FSMCondition returns true => transition to the new corresponding state
+            if (pair.first->Evaluate(m_pBlackboard))
+            {
+                ChangeState(pair.second);
+            }
+        }
+    }
 
     //TODO 8: Update the current state (if one exists)
+    if (m_pCurrentState)
+    {
+        m_pCurrentState->Update(m_pBlackboard, deltaTime);
+    }
 
 }
 
