@@ -31,23 +31,26 @@ void FiniteStateMachine::AddTransition(FSMState* startState, FSMState* toState, 
 void FiniteStateMachine::Update(float deltaTime)
 {
     // FSM TODO:
-    //TODO 4: Look if 1 or more condition exists for the current state that we are in
-    //Tip: Check the transitions map for a TransitionState pair
-    //TODO 5: if a TransitionState exists
-    if (m_Transitions[m_pCurrentState].size() > 0)
+    // Get the current state exists in m_Transitions
+    auto transitionItr{ m_Transitions.find(m_pCurrentState) };
+
+    // If it exists
+    if (transitionItr != m_Transitions.end())
     {
-        //TODO 6: Loop over all the TransitionState pairs
+        // Go over all transitions for this state
         for (TransitionStatePair pair : m_Transitions[m_pCurrentState])
         {
-            //TODO 7: If the Evaluate function of the FSMCondition returns true => transition to the new corresponding state
+            // If the condition is true
             if (pair.first->Evaluate(m_pBlackboard))
             {
+                // Change states
                 ChangeState(pair.second);
             }
         }
     }
 
-    //TODO 8: Update the current state (if one exists)
+
+    // Update the current state if there is one
     if (m_pCurrentState)
     {
         m_pCurrentState->Update(m_pBlackboard, deltaTime);
@@ -63,13 +66,13 @@ Blackboard* FiniteStateMachine::GetBlackboard() const
 void FiniteStateMachine::ChangeState(FSMState* newState)
 {
     // FSM TODO:
-    //TODO 1. If currently in a state => make sure the OnExit of that state gets called
+    // If there's a current state, exit it
     if (m_pCurrentState)
     {
         m_pCurrentState->OnExit(m_pBlackboard);
     }
 
-    //TODO 2. Change the current state to the new state
+    // Change the current state to the new one
     m_pCurrentState = newState;
 
     //TODO 3. Call the OnEnter of the new state
