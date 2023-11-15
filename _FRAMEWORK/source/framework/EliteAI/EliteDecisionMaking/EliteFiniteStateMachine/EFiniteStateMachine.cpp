@@ -45,6 +45,7 @@ void FiniteStateMachine::Update(float deltaTime)
             {
                 // Change states
                 ChangeState(pair.second);
+                break;
             }
         }
     }

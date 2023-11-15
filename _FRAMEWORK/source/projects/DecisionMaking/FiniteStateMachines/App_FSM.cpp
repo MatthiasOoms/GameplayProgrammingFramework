@@ -82,6 +82,7 @@ void App_FSM::Start()
 	//----------- AI SETUP ------------
 	// FSM TODO:
 	//1. Create and add the necessary blackboard data
+	m_pBlackBoard = CreateBlackboard(m_pGuard);
 
 	//2. Create the different agent states
 

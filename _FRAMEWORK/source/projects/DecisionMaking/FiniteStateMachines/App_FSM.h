@@ -40,6 +40,7 @@ private:
 	//Datamembers
 	// --AI--
 	// FSM TODO:
+	Blackboard* m_pBlackBoard{ nullptr };
 
 	// --Agents--
 	SteeringAgent* m_pPlayer = nullptr;

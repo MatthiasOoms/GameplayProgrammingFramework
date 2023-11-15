@@ -10,15 +10,37 @@
 #include "projects/Movement/SteeringBehaviors/Steering/SteeringBehaviors.h"
 #include "framework/EliteAI/EliteData/EBlackboard.h"
 
-using namespace Elite;
-// FSM TODO:
+namespace FSMState
+{
+	using namespace Elite;
+	// FSM TODO:
 
-//------------
-//---STATES---
-//------------
+	//------------
+	//---STATES---
+	//------------
+	class PatrolState : public FSMState
+	{
+	public:
+		PatrolState() {};
+		~PatrolState() = default;
+		virtual void OnEnter(Blackboard* pBlackboard) override;
+		virtual void OnExit(Blackboard* pBlackboard) override;
+		virtual void Update(Blackboard* pBlackboard, float deltaTime) override;
 
-//-----------------
-//---TRANSITIONS---
-//-----------------
+	private:
 
+	};
+
+	//-----------------
+	//---TRANSITIONS---
+	//-----------------
+	class IsTargetVisible : public FSMCondition
+	{
+	public:
+		IsTargetVisible() {};
+		~IsTargetVisible() = default;
+		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+	};
+
+}
 #endif
