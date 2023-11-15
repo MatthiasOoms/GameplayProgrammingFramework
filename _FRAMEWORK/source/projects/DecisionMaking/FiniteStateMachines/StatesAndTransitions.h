@@ -31,6 +31,32 @@ namespace FSMState
 
 	};
 
+	class ChaseState : public FSMState
+	{
+	public:
+		ChaseState() {};
+		~ChaseState() = default;
+		virtual void OnEnter(Blackboard* pBlackboard) override;
+		virtual void OnExit(Blackboard* pBlackboard) override;
+		virtual void Update(Blackboard* pBlackboard, float deltaTime) override;
+
+	private:
+
+	};
+
+	class SearchState : public FSMState
+	{
+	public:
+		SearchState() {};
+		~SearchState() = default;
+		virtual void OnEnter(Blackboard* pBlackboard) override;
+		virtual void OnExit(Blackboard* pBlackboard) override;
+		virtual void Update(Blackboard* pBlackboard, float deltaTime) override;
+
+	private:
+
+	};
+
 	//-----------------
 	//---TRANSITIONS---
 	//-----------------
@@ -40,6 +66,20 @@ namespace FSMState
 		IsTargetVisible() {};
 		~IsTargetVisible() = default;
 		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+
+	private:
+
+	};
+
+	class IsSearchingTooLong : public FSMCondition
+	{
+	public:
+		IsSearchingTooLong() {};
+		~IsSearchingTooLong() = default;
+		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+
+	private:
+
 	};
 
 }
