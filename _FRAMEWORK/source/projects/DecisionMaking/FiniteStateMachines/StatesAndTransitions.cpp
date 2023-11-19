@@ -4,55 +4,66 @@
 #include "projects/Shared/NavigationColliderElement.h"
 #include "projects/Movement/SteeringBehaviors/PathFollow/PathFollowSteeringBehavior.h"
 // FSM TODO:
-
+#include "framework/EliteAI/EliteGraphs/EliteNavGraph/ENavGraph.h"
+#include "projects/Movement/SteeringBehaviors/PathFollow/PathFollowSteeringBehavior.h"
 //------------
 //---STATES---
 //------------
-void FSMState::PatrolState::OnEnter(Blackboard* pBlackboard)
+void FSMStates::PatrolState::OnEnter(Blackboard* pBlackboard)
+{
+	pBlackboard->GetData("Agent", m_pGuard);
+	pBlackboard->GetData("path", m_Path);
+	m_pPathFollow = new PathFollow{};
+	m_pPathFollow->SetPath(m_Path);
+}
+
+void FSMStates::PatrolState::OnExit(Blackboard* pBlackboard)
 {
 }
 
-void FSMState::PatrolState::OnExit(Blackboard* pBlackboard)
+void FSMStates::PatrolState::Update(Blackboard* pBlackboard, float deltaTime)
+{
+	m_pGuard->SetSteeringBehavior(m_pPathFollow);
+}
+
+void FSMStates::ChaseState::OnEnter(Blackboard* pBlackboard)
 {
 }
 
-void FSMState::PatrolState::Update(Blackboard* pBlackboard, float deltaTime)
+void FSMStates::ChaseState::OnExit(Blackboard* pBlackboard)
 {
 }
 
-void FSMState::ChaseState::OnEnter(Blackboard* pBlackboard)
+void FSMStates::ChaseState::Update(Blackboard* pBlackboard, float deltaTime)
 {
 }
 
-void FSMState::ChaseState::OnExit(Blackboard* pBlackboard)
+void FSMStates::SearchState::OnEnter(Blackboard* pBlackboard)
 {
 }
 
-void FSMState::ChaseState::Update(Blackboard* pBlackboard, float deltaTime)
+void FSMStates::SearchState::OnExit(Blackboard* pBlackboard)
 {
 }
 
-void FSMState::SearchState::OnEnter(Blackboard* pBlackboard)
-{
-}
-
-void FSMState::SearchState::OnExit(Blackboard* pBlackboard)
-{
-}
-
-void FSMState::SearchState::Update(Blackboard* pBlackboard, float deltaTime)
+void FSMStates::SearchState::Update(Blackboard* pBlackboard, float deltaTime)
 {
 }
 
 //-----------------
 //---TRANSITIONS---
 //-----------------
-bool FSMState::IsTargetVisible::Evaluate(Blackboard* pBlackBoard) const
+bool FSMStates::IsTargetVisible::Evaluate(Blackboard* pBlackBoard) const
 {
 	return false;
 }
 
-bool FSMState::IsSearchingTooLong::Evaluate(Blackboard* pBlackBoard) const
+bool FSMStates::IsTargetNotVisible::Evaluate(Blackboard* pBlackBoard) const
+{
+	return false;
+}
+
+bool FSMStates::IsSearchingTooLong::Evaluate(Blackboard* pBlackBoard) const
 {
 	return false;
 }

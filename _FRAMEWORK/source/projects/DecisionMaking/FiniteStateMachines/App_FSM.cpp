@@ -13,6 +13,8 @@ using namespace Elite;
 #include "framework/EliteAI/EliteGraphs/EliteGraphAlgorithms/ENavGraphPathfinding.h"
 #include "framework/EliteAI/EliteGraphs/EliteNavGraph/ENavGraph.h"
 
+#include "StatesAndTransitions.h"
+
 //Statics
 bool App_FSM::sShowPolygon = false;
 bool App_FSM::sDrawPlayerPath = false;
@@ -31,6 +33,14 @@ App_FSM::~App_FSM()
 	SAFE_DELETE(m_pGuardPathFollow);
 	SAFE_DELETE(m_pPlayer);
 	SAFE_DELETE(m_pGuard);
+
+	SAFE_DELETE(m_pFSM);
+	SAFE_DELETE(m_pChaseState);
+	SAFE_DELETE(m_pSearchState);
+	SAFE_DELETE(m_pPatrolState);
+	SAFE_DELETE(m_pIsSearchingTooLong);
+	SAFE_DELETE(m_pIsTargetNotVisible);
+	SAFE_DELETE(m_pIsTargetVisible);
 }
 
 //Functions
@@ -83,20 +93,38 @@ void App_FSM::Start()
 	// FSM TODO:
 	//1. Create and add the necessary blackboard data
 	m_pBlackBoard = CreateBlackboard(m_pGuard);
+	m_pBlackBoard->AddData("path", m_PatrolPath);
 
 	//2. Create the different agent states
+	m_pPatrolState = new FSMStates::PatrolState{};
+	m_pChaseState = new FSMStates::ChaseState{};
+	m_pSearchState = new FSMStates::SearchState{};
 
 	//3. Create the transitions beetween those states
+	m_pIsTargetVisible = new FSMStates::IsTargetVisible{};
+	m_pIsTargetNotVisible = new FSMStates::IsTargetNotVisible{};
+	m_pIsSearchingTooLong = new FSMStates::IsSearchingTooLong{};
 
 	//4. Create the finite state machine with a starting state and the blackboard
+	m_pFSM = new FiniteStateMachine{ m_pPatrolState, m_pBlackBoard };
 
 	//5. Add the transitions for the states to the state machine
 	// stateMachine->AddTransition(startState, toState, condition)
 	// startState: active state for which the transition will be checked
 	// condition: if the Evaluate function returns true => transition will fire and move to the toState
 	// toState: end state where the agent will move to if the transition fires
+	
+	// If lost target, Search
+	m_pFSM->AddTransition(m_pChaseState, m_pSearchState, m_pIsTargetNotVisible);
+	// If See target, Chase
+	m_pFSM->AddTransition(m_pPatrolState, m_pChaseState, m_pIsTargetVisible);
+	// If see target, Chase
+	m_pFSM->AddTransition(m_pSearchState, m_pChaseState, m_pIsTargetVisible);
+	// If lost target fully, Patrol
+	m_pFSM->AddTransition(m_pSearchState, m_pPatrolState, m_pIsSearchingTooLong);
 
 	//6. Activate the decision making stucture on the custom agent by calling the SetDecisionMaking function
+	m_pGuard->SetDecisionMaking(m_pFSM);
 }
 
 void App_FSM::Update(float deltaTime)

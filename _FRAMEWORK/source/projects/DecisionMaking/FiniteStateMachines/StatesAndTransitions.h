@@ -10,7 +10,11 @@
 #include "projects/Movement/SteeringBehaviors/Steering/SteeringBehaviors.h"
 #include "framework/EliteAI/EliteData/EBlackboard.h"
 
-namespace FSMState
+
+class PathFollow;
+
+
+namespace FSMStates
 {
 	using namespace Elite;
 	// FSM TODO:
@@ -18,7 +22,7 @@ namespace FSMState
 	//------------
 	//---STATES---
 	//------------
-	class PatrolState : public FSMState
+	class PatrolState : public Elite::FSMState
 	{
 	public:
 		PatrolState() {};
@@ -28,10 +32,12 @@ namespace FSMState
 		virtual void Update(Blackboard* pBlackboard, float deltaTime) override;
 
 	private:
-
+		std::vector<Elite::Vector2> m_Path;
+		PathFollow* m_pPathFollow;
+		SmartAgent* m_pGuard;
 	};
 
-	class ChaseState : public FSMState
+	class ChaseState : public Elite::FSMState
 	{
 	public:
 		ChaseState() {};
@@ -44,7 +50,7 @@ namespace FSMState
 
 	};
 
-	class SearchState : public FSMState
+	class SearchState : public Elite::FSMState
 	{
 	public:
 		SearchState() {};
@@ -65,6 +71,17 @@ namespace FSMState
 	public:
 		IsTargetVisible() {};
 		~IsTargetVisible() = default;
+		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+
+	private:
+
+	};
+
+	class IsTargetNotVisible : public FSMCondition
+	{
+	public:
+		IsTargetNotVisible() {};
+		~IsTargetNotVisible() = default;
 		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
 
 	private:

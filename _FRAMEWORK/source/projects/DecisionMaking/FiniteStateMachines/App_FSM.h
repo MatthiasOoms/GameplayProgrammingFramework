@@ -13,9 +13,11 @@ class NavigationColliderElement;
 class SteeringAgent;
 class PathFollow;
 
+
 namespace Elite
 {
 	class NavGraph;
+	class FSMState;
 }
 
 
@@ -40,7 +42,17 @@ private:
 	//Datamembers
 	// --AI--
 	// FSM TODO:
-	Blackboard* m_pBlackBoard{ nullptr };
+	Elite::Blackboard* m_pBlackBoard{ nullptr };
+
+	Elite::FiniteStateMachine* m_pFSM{ nullptr };
+
+	Elite::FSMState* m_pPatrolState{ nullptr };
+	Elite::FSMState* m_pChaseState{ nullptr };
+	Elite::FSMState* m_pSearchState{ nullptr };
+
+	Elite::FSMCondition* m_pIsTargetVisible{ nullptr };
+	Elite::FSMCondition* m_pIsTargetNotVisible{ nullptr };
+	Elite::FSMCondition* m_pIsSearchingTooLong{ nullptr };
 
 	// --Agents--
 	SteeringAgent* m_pPlayer = nullptr;

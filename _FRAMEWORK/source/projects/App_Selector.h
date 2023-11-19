@@ -8,7 +8,8 @@
 //#define ActiveApp_Flocking
 //#define ActiveApp_GraphTheory
 //#define ActiveApp_AStar
-#define ActiveApp_NavMesh
+//#define ActiveApp_NavMesh
+#define ActiveApp_FiniteStateMachine
 
 //---------- Registered Applications -----------
 #ifdef ActiveApp_Sandbox
@@ -44,6 +45,11 @@ typedef App_PathfindingAStar CurrentApp;
 #ifdef ActiveApp_NavMesh
 #include "projects/Movement/Pathfinding/NavMeshGraph/App_NavMeshGraph.h"
 typedef App_NavMeshGraph CurrentApp;
+#endif
+
+#ifdef ActiveApp_FiniteStateMachine
+#include "projects/DecisionMaking/FiniteStateMachines/App_FSM.h"
+typedef App_FSM CurrentApp;
 #endif
 
 class App_Selector {
