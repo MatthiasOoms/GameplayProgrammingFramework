@@ -9,8 +9,8 @@
 //#define ActiveApp_GraphTheory
 //#define ActiveApp_AStar
 //#define ActiveApp_NavMesh
-#define ActiveApp_FiniteStateMachine
-//#define ActiveApp_BehaviorTree
+//#define ActiveApp_FiniteStateMachine
+#define ActiveApp_BehaviorTree
 
 //---------- Registered Applications -----------
 #ifdef ActiveApp_Sandbox

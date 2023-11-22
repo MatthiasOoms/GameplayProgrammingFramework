@@ -92,7 +92,27 @@ void App_BT::Start()
 	BehaviorTree* pBehaviorTree{ 
 		new BehaviorTree{ pBlackboard,
 			new BehaviorSelector{ 
-				{ new BehaviorAction{ BT_Actions::ChangeToPatrol, } } 
+				{ 
+					new BehaviorSequence{
+						{
+							new BehaviorConditional{ BT_Conditions::HasSeenPlayer },
+							new BehaviorAction{ BT_Actions::ChangeToChase }
+						}
+					}, 
+					new BehaviorSequence{
+						{
+							new BehaviorConditional{ BT_Conditions::HasLostPlayer },
+							new BehaviorAction{ BT_Actions::ChangeToSearch }
+						}
+					},
+					new BehaviorSequence{
+						{
+							new BehaviorConditional{ BT_Conditions::HasSearchedTooLong },
+							new BehaviorAction{ BT_Actions::ChangeToPatrol }
+						}
+					},
+					new BehaviorAction{ BT_Actions::ChangeToPatrol }
+				}
 			} 
 		} 
 	};
@@ -179,6 +199,10 @@ Elite::Blackboard* App_BT::CreateBlackboard(SmartAgent* smartAgent)
 	//...
 	pBlackboard->AddData("PatrolBehavior", m_pGuardPathFollow);
 	pBlackboard->AddData("DetectRadius", m_DetectionRadius);
+	pBlackboard->AddData("Timer", 0.f);
+	pBlackboard->AddData("MaxTimer", 0.f);
+	pBlackboard->AddData("DeltaTime", 0.f);
+	pBlackboard->AddData("SearchLocation", m_pPlayer->GetPosition());
 
 	return pBlackboard;
 }
