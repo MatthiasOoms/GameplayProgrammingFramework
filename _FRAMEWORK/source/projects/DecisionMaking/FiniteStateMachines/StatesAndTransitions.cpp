@@ -47,18 +47,10 @@ void FSMStates::ChaseState::Update(Blackboard* pBlackboard, float deltaTime)
 void FSMStates::SearchState::OnEnter(Blackboard* pBlackboard)
 {
 	float zero{}, maxTimer{ 3.f };
-	if (!pBlackboard->AddData("Timer", zero))
-	{
-		pBlackboard->ChangeData("Timer", zero);
-	}
-	if (!pBlackboard->AddData("DeltaTime", zero))
-	{
-		pBlackboard->ChangeData("DeltaTime", zero);
-	}
-	if (!pBlackboard->AddData("MaxTimer", maxTimer))
-	{
-		pBlackboard->ChangeData("MaxTimer", maxTimer);
-	}
+	pBlackboard->ChangeData("Timer", zero);
+	pBlackboard->ChangeData("DeltaTime", zero);
+	pBlackboard->ChangeData("MaxTimer", maxTimer);
+
 
 	pBlackboard->GetData("Agent", m_pGuard);
 	m_pGuard->SetSteeringBehavior(m_pGuard->GetWanderBehavior());

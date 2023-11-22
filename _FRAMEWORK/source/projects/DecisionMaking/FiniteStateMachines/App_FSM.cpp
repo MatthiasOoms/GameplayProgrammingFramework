@@ -97,6 +97,10 @@ void App_FSM::Start()
 	m_pBlackBoard->AddData("Target", m_pPlayer);
 	m_pBlackBoard->AddData("PathFollow", m_pGuardPathFollow);
 	m_pBlackBoard->AddData("DetectionRadius", m_DetectionRadius);
+	float zero{};
+	m_pBlackBoard->AddData("Timer", zero);
+	m_pBlackBoard->AddData("DeltaTime", zero);
+	m_pBlackBoard->AddData("MaxTimer", zero);
 
 	//2. Create the different agent states
 	m_pPatrolState = new FSMStates::PatrolState{};
