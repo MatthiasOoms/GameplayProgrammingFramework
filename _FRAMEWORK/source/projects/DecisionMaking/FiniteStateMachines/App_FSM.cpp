@@ -93,14 +93,6 @@ void App_FSM::Start()
 	// FSM TODO:
 	//1. Create and add the necessary blackboard data
 	m_pBlackBoard = CreateBlackboard(m_pGuard);
-	m_pBlackBoard->AddData("Path", m_PatrolPath);
-	m_pBlackBoard->AddData("Target", m_pPlayer);
-	m_pBlackBoard->AddData("PathFollow", m_pGuardPathFollow);
-	m_pBlackBoard->AddData("DetectionRadius", m_DetectionRadius);
-	float zero{};
-	m_pBlackBoard->AddData("Timer", zero);
-	m_pBlackBoard->AddData("DeltaTime", zero);
-	m_pBlackBoard->AddData("MaxTimer", zero);
 
 	//2. Create the different agent states
 	m_pPatrolState = new FSMStates::PatrolState{};
@@ -206,6 +198,14 @@ Elite::Blackboard* App_FSM::CreateBlackboard(SmartAgent* smartAgent)
 	pBlackboard->AddData("Agent", smartAgent);
 	// FSM TODO:
 	//...
+	pBlackboard->AddData("Path", m_PatrolPath);
+	pBlackboard->AddData("Target", m_pPlayer);
+	pBlackboard->AddData("PathFollow", m_pGuardPathFollow);
+	pBlackboard->AddData("DetectionRadius", m_DetectionRadius);
+	float zero{};
+	pBlackboard->AddData("Timer", zero);
+	pBlackboard->AddData("DeltaTime", zero);
+	pBlackboard->AddData("MaxTimer", zero);
 
 	return pBlackboard;
 }

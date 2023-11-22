@@ -13,19 +13,42 @@ BehaviorState BehaviorSelector::Execute(Blackboard* pBlackBoard)
 	// BT TODO:
 	//TODO: Fill in this code
 	// Loop over all children in m_ChildBehaviors
-
+	for (IBehavior* behaviour : m_ChildBehaviors)
+	{
 		//Every Child: Execute and store the result in m_CurrentState
+		m_CurrentState = behaviour->Execute(pBlackBoard);
 
 		//Check the currentstate and apply the selector Logic:
+		
+		// OPTION 1:
 		//if a child returns Success:
+		if (m_CurrentState == BehaviorState::Success)
+		{
 			//stop looping over all children and return Success
-
+			return m_CurrentState;
+		}
+		
 		//if a child returns Running:
+		if (m_CurrentState == BehaviorState::Running)
+		{
 			//Running: stop looping and return Running
+			return m_CurrentState;
+		}
 
+		// OPTION 2:
+		// if (m_CurrentState == BehaviorState::Success || m_CurrentState == BehaviorState::Running)
+		// {
+		// 	return m_CurrentState;
+		// }
+
+		// OPTION 3
+		// if (m_CurrentState != BehaviorState::Failure)
+		// {
+		// 	return m_CurrentState;
+		// }
 
 		//The selector fails if all children failed.
-
+	}
 	//All children failed
 	m_CurrentState = BehaviorState::Failure;
 	return m_CurrentState;
@@ -36,18 +59,28 @@ BehaviorState BehaviorSequence::Execute(Blackboard* pBlackBoard)
 	// BT TODO:
 	//TODO: FIll in this code
 	//Loop over all children in m_ChildBehaviors
-
+	for (IBehavior* behavior : m_ChildBehaviors)
+	{
 		//Every Child: Execute and store the result in m_CurrentState
+		m_CurrentState = behavior->Execute(pBlackBoard);
 
 		//Check the currentstate and apply the sequence Logic:
 		//if a child returns Failed:
+		if (m_CurrentState == BehaviorState::Failure)
+		{
 			//stop looping over all children and return Failed
+			return m_CurrentState;
+		}
 
 		//if a child returns Running:
+		if (m_CurrentState == BehaviorState::Running)
+		{
 			//Running: stop looping and return Running
-
+			return m_CurrentState;
+		}
+		
 		//The selector succeeds if all children succeeded.
-
+	}
 	//All children succeeded 
 	m_CurrentState = BehaviorState::Success;
 	return m_CurrentState;

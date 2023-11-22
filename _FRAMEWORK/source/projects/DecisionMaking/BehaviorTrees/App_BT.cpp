@@ -85,11 +85,20 @@ void App_BT::Start()
 	// BT TODO:
 	//Create and add the necessary blackboard data
 	//1. Create Blackboard
+	Blackboard* pBlackboard = CreateBlackboard(m_pGuard);
 
 	//2. Create BehaviorTree (make more conditions/actions and create a more advanced tree than the simple agents
 	// Curious to see who can fully atomise the tree!
+	BehaviorTree* pBehaviorTree{ 
+		new BehaviorTree{ pBlackboard,
+			new BehaviorSelector{ 
+				{ new BehaviorAction{ BT_Actions::ChangeToPatrol, } } 
+			} 
+		} 
+	};
 
-	//3. Set the BehaviorTree active on the agent 
+	//3. Set the BehaviorTree active on the agent
+	m_pGuard->SetDecisionMaking(pBehaviorTree);
 }
 
 void App_BT::Update(float deltaTime)
@@ -168,6 +177,8 @@ Elite::Blackboard* App_BT::CreateBlackboard(SmartAgent* smartAgent)
 	pBlackboard->AddData("TargetAgent", m_pPlayer);
 	// BT TODO:
 	//...
+	pBlackboard->AddData("PatrolBehavior", m_pGuardPathFollow);
+	pBlackboard->AddData("DetectRadius", m_DetectionRadius);
 
 	return pBlackboard;
 }

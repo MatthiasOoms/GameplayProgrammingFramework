@@ -10,6 +10,7 @@
 //#define ActiveApp_AStar
 //#define ActiveApp_NavMesh
 #define ActiveApp_FiniteStateMachine
+//#define ActiveApp_BehaviorTree
 
 //---------- Registered Applications -----------
 #ifdef ActiveApp_Sandbox
@@ -50,6 +51,11 @@ typedef App_NavMeshGraph CurrentApp;
 #ifdef ActiveApp_FiniteStateMachine
 #include "projects/DecisionMaking/FiniteStateMachines/App_FSM.h"
 typedef App_FSM CurrentApp;
+#endif
+
+#ifdef ActiveApp_BehaviorTree
+#include "projects/DecisionMaking/BehaviorTrees/App_BT.h"
+typedef App_BT CurrentApp;
 #endif
 
 class App_Selector {

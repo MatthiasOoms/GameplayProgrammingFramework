@@ -30,9 +30,8 @@ void FSMStates::ChaseState::OnEnter(Blackboard* pBlackboard)
 {
 	pBlackboard->GetData("Target", m_pPlayer);
 	pBlackboard->GetData("Agent", m_pGuard);
-	m_pSeek = m_pGuard->GetSeekBehavior();
-	m_pSeek->SetTarget(m_pPlayer->GetPosition());
-	m_pGuard->SetSteeringBehavior(m_pSeek);
+	m_pGuard->GetSeekBehavior()->SetTarget(m_pPlayer->GetPosition());
+	m_pGuard->SetSteeringBehavior(m_pGuard->GetSeekBehavior());
 }
 
 void FSMStates::ChaseState::OnExit(Blackboard* pBlackboard)
@@ -53,7 +52,13 @@ void FSMStates::SearchState::OnEnter(Blackboard* pBlackboard)
 
 
 	pBlackboard->GetData("Agent", m_pGuard);
-	m_pGuard->SetSteeringBehavior(m_pGuard->GetWanderBehavior());
+	pBlackboard->GetData("Target", m_pPlayer);
+
+	m_pTarget = new TargetData{ m_pPlayer->GetPosition() };
+
+	Seek* pBehavior{ m_pGuard->GetSeekBehavior() };
+	pBehavior->SetTarget(m_pPlayer->GetPosition());
+	m_pGuard->SetSteeringBehavior(pBehavior);
 }
 
 void FSMStates::SearchState::OnExit(Blackboard* pBlackboard)
@@ -62,11 +67,25 @@ void FSMStates::SearchState::OnExit(Blackboard* pBlackboard)
 	pBlackboard->ChangeData("Timer", zero);
 	pBlackboard->ChangeData("DeltaTime", zero);
 	pBlackboard->ChangeData("MaxTimer", zero);
+
+	delete m_pTarget;
 }
 
 void FSMStates::SearchState::Update(Blackboard* pBlackboard, float deltaTime)
 {
-	pBlackboard->ChangeData("DeltaTime", deltaTime);
+	float distance{ 3 }, currentDistance{ DistanceSquared(m_pGuard->GetPosition(), m_pTarget->Position) };
+	if (currentDistance < distance * distance)
+	{
+		if (static_cast<Seek*>(m_pGuard->GetSteeringBehavior()))
+		{
+			m_pGuard->SetSteeringBehavior(m_pGuard->GetWanderBehavior());
+		}
+	}
+
+	if (static_cast<Wander*>(m_pGuard->GetSteeringBehavior()))
+	{
+		pBlackboard->ChangeData("DeltaTime", deltaTime);
+	}
 }
 
 //-----------------
@@ -83,7 +102,7 @@ bool FSMStates::IsTargetVisible::Evaluate(Blackboard* pBlackboard) const
 	{
 		float radius{};
 		pBlackboard->GetData("DetectionRadius", radius);
-		if (Distance(guard->GetPosition(), player->GetPosition()) < radius)
+		if (DistanceSquared(guard->GetPosition(), player->GetPosition()) < radius * radius)
 		{
 			return true;
 		}
@@ -102,7 +121,7 @@ bool FSMStates::IsTargetNotVisible::Evaluate(Blackboard* pBlackboard) const
 	{
 		float radius{};
 		pBlackboard->GetData("DetectionRadius", radius);
-		if (Distance(guard->GetPosition(), player->GetPosition()) < radius)
+		if (DistanceSquared(guard->GetPosition(), player->GetPosition()) < radius * radius)
 		{
 			return false;
 		}

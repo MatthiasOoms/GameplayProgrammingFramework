@@ -49,7 +49,6 @@ namespace FSMStates
 	private:
 		SmartAgent* m_pGuard;
 		SteeringAgent* m_pPlayer;
-		Seek* m_pSeek;
 	};
 
 	class SearchState : public Elite::FSMState
@@ -63,6 +62,8 @@ namespace FSMStates
 
 	private:
 		SmartAgent* m_pGuard;
+		SteeringAgent* m_pPlayer;
+		TargetData* m_pTarget;
 	};
 
 	//-----------------
