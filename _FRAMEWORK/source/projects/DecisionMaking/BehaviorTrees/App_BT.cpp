@@ -101,8 +101,13 @@ void App_BT::Start()
 					}, 
 					new BehaviorSequence{
 						{
-							new BehaviorConditional{ BT_Conditions::HasLostPlayer },
-							new BehaviorAction{ BT_Actions::ChangeToSearch }
+							new BehaviorConditional{ BT_Conditions::IsChasingPlayer },
+							new BehaviorSequence{
+								{
+									new BehaviorConditional{ BT_Conditions::HasLostPlayer },
+									new BehaviorAction{ BT_Actions::ChangeToSearch }
+								}
+							}
 						}
 					},
 					new BehaviorSequence{
@@ -111,7 +116,7 @@ void App_BT::Start()
 							new BehaviorAction{ BT_Actions::ChangeToPatrol }
 						}
 					},
-					new BehaviorAction{ BT_Actions::ChangeToPatrol }
+					//new BehaviorAction{ BT_Actions::ChangeToPatrol }
 				}
 			} 
 		} 
@@ -137,7 +142,7 @@ void App_BT::Update(float deltaTime)
 			m_pPlayerPathFollow->SetPath(m_vPath);
 		}
 	}
-	
+
 	UpdateImGui();
 	m_pPlayer->Update(deltaTime);
 	m_pGuard->Update(deltaTime);
@@ -199,10 +204,11 @@ Elite::Blackboard* App_BT::CreateBlackboard(SmartAgent* smartAgent)
 	//...
 	pBlackboard->AddData("PatrolBehavior", m_pGuardPathFollow);
 	pBlackboard->AddData("DetectRadius", m_DetectionRadius);
-	pBlackboard->AddData("Timer", 0.f);
-	pBlackboard->AddData("MaxTimer", 0.f);
-	pBlackboard->AddData("DeltaTime", 0.f);
+	steady_clock::time_point temp = steady_clock::now();
+	pBlackboard->AddData("Timer", temp);
 	pBlackboard->AddData("SearchLocation", m_pPlayer->GetPosition());
+	pBlackboard->AddData("IsChasing", false);
+
 
 	return pBlackboard;
 }

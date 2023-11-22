@@ -23,6 +23,8 @@ namespace BT_Actions
 {
 	Elite::BehaviorState ChangeToPatrol(Elite::Blackboard* pBlackboard)
 	{
+		pBlackboard->ChangeData("IsChasing", false);
+
 		SmartAgent* pAgent{};
 		pBlackboard->GetData("Agent", pAgent);
 
@@ -50,6 +52,8 @@ namespace BT_Actions
 
 	Elite::BehaviorState ChangeToChase(Elite::Blackboard* pBlackboard)
 	{
+		pBlackboard->ChangeData("IsChasing", true);
+
 		SmartAgent* pAgent{};
 		pBlackboard->GetData("Agent", pAgent);
 
@@ -70,6 +74,8 @@ namespace BT_Actions
 
 	Elite::BehaviorState ChangeToSearch(Elite::Blackboard* pBlackboard)
 	{
+		pBlackboard->ChangeData("IsChasing", false);
+
 		SmartAgent* pAgent{};
 		pBlackboard->GetData("Agent", pAgent);
 		
@@ -124,19 +130,18 @@ namespace BT_Conditions
 		bool isOutLineOfSight{ !pGuard->HasLineOfSight(pPlayer->GetPosition()) };
 		bool isOutRadius{ !DistanceSquared(pGuard->GetPosition(), pPlayer->GetPosition()) < detectRadius * detectRadius };
 
-		// Disables this check until I fix it
-		return false;
-
 		return isOutLineOfSight || isOutRadius;
 	}
 
 	bool HasSearchedTooLong(Elite::Blackboard* pBlackboard)
 	{
+		using namespace std::chrono;
+
 		SmartAgent* pGuard{};
 		pBlackboard->GetData("Agent", pGuard);
 
 		// If seeking
-		if (static_cast<Seek*>(pGuard->GetSteeringBehavior()))
+		if (pGuard->GetSteeringBehavior() == pGuard->GetSeekBehavior())
 		{
 			Elite::Vector2 searchPos{};
 			pBlackboard->GetData("SearchLocation", searchPos);
@@ -146,32 +151,36 @@ namespace BT_Conditions
 			if (currentDistance < distance * distance)
 			{
 				// Wander
+				steady_clock::time_point timer = steady_clock::now();
+				pBlackboard->ChangeData("Timer", timer);
 				pGuard->SetSteeringBehavior(pGuard->GetWanderBehavior());
 			}
 		}
 		// If wandering
-		if (static_cast<Wander*>(pGuard->GetSteeringBehavior()))
+		if (pGuard->GetSteeringBehavior() == pGuard->GetWanderBehavior())
 		{
-			// Do timer
-			float timer{};
-			pBlackboard->GetData("Timer", timer);
-			float deltaT{};
-			pBlackboard->GetData("DeltaTime", deltaT);
-			float maxTimer{};
-			pBlackboard->GetData("MaxTimer", maxTimer);
+			int maxTime{ 3 };
 
-			timer += deltaT;
+			steady_clock::time_point start;
+			pBlackboard->GetData("Timer", start);
 
-			pBlackboard->ChangeData("Timer", timer);
+			steady_clock::time_point end = steady_clock::now();
 
-			// If time has passed
-			if (timer > maxTimer)
+			float dur_seconds = duration<float>(end - start).count();
+
+			if (dur_seconds > maxTime)
 			{
-				pBlackboard->ChangeData("Timer", 0.f);
 				return true;
 			}
 		}
 		return false;
+	}
+
+	bool IsChasingPlayer(Elite::Blackboard* pBlackboard)
+	{
+		bool isChasing{ false };
+		pBlackboard->GetData("IsChasing", isChasing);
+		return isChasing;
 	}
 }
 
