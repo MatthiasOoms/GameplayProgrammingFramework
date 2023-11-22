@@ -34,7 +34,7 @@ App_FSM::~App_FSM()
 	SAFE_DELETE(m_pPlayer);
 	SAFE_DELETE(m_pGuard);
 
-	SAFE_DELETE(m_pFSM);
+	//SAFE_DELETE(m_pFSM);
 	SAFE_DELETE(m_pChaseState);
 	SAFE_DELETE(m_pSearchState);
 	SAFE_DELETE(m_pPatrolState);
@@ -93,7 +93,10 @@ void App_FSM::Start()
 	// FSM TODO:
 	//1. Create and add the necessary blackboard data
 	m_pBlackBoard = CreateBlackboard(m_pGuard);
-	m_pBlackBoard->AddData("path", m_PatrolPath);
+	m_pBlackBoard->AddData("Path", m_PatrolPath);
+	m_pBlackBoard->AddData("Target", m_pPlayer);
+	m_pBlackBoard->AddData("PathFollow", m_pGuardPathFollow);
+	m_pBlackBoard->AddData("DetectionRadius", m_DetectionRadius);
 
 	//2. Create the different agent states
 	m_pPatrolState = new FSMStates::PatrolState{};

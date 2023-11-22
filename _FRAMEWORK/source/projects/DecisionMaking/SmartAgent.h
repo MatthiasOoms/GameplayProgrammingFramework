@@ -27,6 +27,6 @@ protected:
 
 	// Easy to access behaviors
 	Wander* m_pWander = nullptr;
-	Seek* m_pSeek = nullptr;
+	Seek* m_pPathfollow = nullptr;
 };
 

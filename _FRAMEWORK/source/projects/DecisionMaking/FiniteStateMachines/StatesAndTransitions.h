@@ -47,7 +47,9 @@ namespace FSMStates
 		virtual void Update(Blackboard* pBlackboard, float deltaTime) override;
 
 	private:
-
+		SmartAgent* m_pGuard;
+		SteeringAgent* m_pPlayer;
+		Seek* m_pSeek;
 	};
 
 	class SearchState : public Elite::FSMState
@@ -60,7 +62,7 @@ namespace FSMStates
 		virtual void Update(Blackboard* pBlackboard, float deltaTime) override;
 
 	private:
-
+		SmartAgent* m_pGuard;
 	};
 
 	//-----------------
@@ -71,10 +73,9 @@ namespace FSMStates
 	public:
 		IsTargetVisible() {};
 		~IsTargetVisible() = default;
-		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+		virtual bool Evaluate(Blackboard* pBlackboard) const override;
 
 	private:
-
 	};
 
 	class IsTargetNotVisible : public FSMCondition
@@ -82,10 +83,9 @@ namespace FSMStates
 	public:
 		IsTargetNotVisible() {};
 		~IsTargetNotVisible() = default;
-		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+		virtual bool Evaluate(Blackboard* pBlackboard) const override;
 
 	private:
-
 	};
 
 	class IsSearchingTooLong : public FSMCondition
@@ -93,10 +93,9 @@ namespace FSMStates
 	public:
 		IsSearchingTooLong() {};
 		~IsSearchingTooLong() = default;
-		virtual bool Evaluate(Blackboard* pBlackBoard) const override;
+		virtual bool Evaluate(Blackboard* pBlackboard) const override;
 
 	private:
-
 	};
 
 }

@@ -14,7 +14,7 @@ public:
 	bool HasArrived() const;
 
 private:
-	Seek* m_pSeek = nullptr;
+	Seek* m_pPathfollow = nullptr;
 	Arrive* m_pArrive = nullptr;
 	ISteeringBehavior* m_pCurrentSteering = nullptr;
 	std::vector<Elite::Vector2> m_pathVec{};

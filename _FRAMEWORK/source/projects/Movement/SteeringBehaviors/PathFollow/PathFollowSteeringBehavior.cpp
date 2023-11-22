@@ -5,7 +5,7 @@
 
 PathFollow::PathFollow()
 {
-	m_pSeek = new Seek();
+	m_pPathfollow = new Seek();
 	m_pArrive = new Arrive();
 	m_pArrive->SetTargetRadius(.5f);
 	m_pArrive->SetSlowRadius(5.f);
@@ -14,7 +14,7 @@ PathFollow::PathFollow()
 PathFollow::~PathFollow()
 {
 	SAFE_DELETE(m_pArrive);
-	SAFE_DELETE(m_pSeek);
+	SAFE_DELETE(m_pPathfollow);
 }
 
 void PathFollow::SetPath(std::vector<Elite::Vector2>& path)
@@ -65,7 +65,7 @@ void PathFollow::GotoNextPathpoint()
 	else
 	{
 		//Move to the next node
-		m_pSeek->SetTarget(m_pathVec[m_currentPathIndex]);
-		m_pCurrentSteering = m_pSeek;
+		m_pPathfollow->SetTarget(m_pathVec[m_currentPathIndex]);
+		m_pCurrentSteering = m_pPathfollow;
 	}
 }

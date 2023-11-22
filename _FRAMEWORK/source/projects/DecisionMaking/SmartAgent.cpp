@@ -5,14 +5,14 @@ SmartAgent::SmartAgent(float radius)
 	: SteeringAgent(radius)
 {
 	m_pWander = new Wander();
-	m_pSeek = new Seek();
+	m_pPathfollow = new Seek();
 }
 
 SmartAgent::~SmartAgent()
 {
 	SAFE_DELETE(m_pDecisionMaking);
 	SAFE_DELETE(m_pWander);
-	SAFE_DELETE(m_pSeek);
+	SAFE_DELETE(m_pPathfollow);
 }
 
 void SmartAgent::Update(float dt)
@@ -36,7 +36,7 @@ Wander* SmartAgent::GetWanderBehavior() const
 
 Seek* SmartAgent::GetSeekBehavior() const
 {
-	return m_pSeek;
+	return m_pPathfollow;
 }
 
 bool SmartAgent::HasLineOfSight(const Elite::Vector2& pos) const
