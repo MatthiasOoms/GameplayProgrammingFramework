@@ -115,8 +115,7 @@ void App_BT::Start()
 							new BehaviorConditional{ BT_Conditions::HasSearchedTooLong },
 							new BehaviorAction{ BT_Actions::ChangeToPatrol }
 						}
-					},
-					//new BehaviorAction{ BT_Actions::ChangeToPatrol }
+					}
 				}
 			} 
 		} 

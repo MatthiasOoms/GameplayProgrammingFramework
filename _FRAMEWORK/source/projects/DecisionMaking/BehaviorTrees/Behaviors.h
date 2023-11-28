@@ -155,6 +155,7 @@ namespace BT_Conditions
 				pBlackboard->ChangeData("Timer", timer);
 				pGuard->SetSteeringBehavior(pGuard->GetWanderBehavior());
 			}
+			return false;
 		}
 		// If wandering
 		if (pGuard->GetSteeringBehavior() == pGuard->GetWanderBehavior())
@@ -172,8 +173,9 @@ namespace BT_Conditions
 			{
 				return true;
 			}
+			return false;
 		}
-		return false;
+		return true;
 	}
 
 	bool IsChasingPlayer(Elite::Blackboard* pBlackboard)
