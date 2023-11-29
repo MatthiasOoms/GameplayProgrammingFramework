@@ -160,8 +160,9 @@ namespace BT_Conditions
 		// If wandering
 		if (pGuard->GetSteeringBehavior() == pGuard->GetWanderBehavior())
 		{
-			int maxTime{ 3 };
+			int maxTime{};
 
+			pBlackboard->GetData("MaxTimer", maxTime);
 			steady_clock::time_point start;
 			pBlackboard->GetData("Timer", start);
 

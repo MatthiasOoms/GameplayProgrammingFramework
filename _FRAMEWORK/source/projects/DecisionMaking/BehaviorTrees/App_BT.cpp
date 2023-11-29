@@ -203,6 +203,7 @@ Elite::Blackboard* App_BT::CreateBlackboard(SmartAgent* smartAgent)
 	//...
 	pBlackboard->AddData("PatrolBehavior", m_pGuardPathFollow);
 	pBlackboard->AddData("DetectRadius", m_DetectionRadius);
+	pBlackboard->AddData("MaxTimer", m_MaxSearchTime);
 	steady_clock::time_point temp = steady_clock::now();
 	pBlackboard->AddData("Timer", temp);
 	pBlackboard->AddData("SearchLocation", m_pPlayer->GetPosition());
