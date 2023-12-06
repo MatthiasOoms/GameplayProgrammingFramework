@@ -94,6 +94,18 @@ void App_InfluenceMap::Update(float deltaTime)
 	m_pInfluenceMap_Food->Update(deltaTime);
 	m_pInfluenceMap_Home->Update(deltaTime);
 
+	m_AntTimer += deltaTime;
+
+	if (m_AntTimer > m_AntSpawnInterval)
+	{
+		if (m_pAntAgents.size() < MAX_AMOUNT_ANTS)
+		{
+			m_pAntAgents.push_back(new AntAgent{ m_pInfluenceMap_Food, m_pInfluenceMap_Home });
+			m_pAntAgents[m_pAntAgents.size() - 1]->SetPosition(m_homePosition);
+			m_AntTimer = 0;
+		}
+	}
+
 	//Update ant agent
 	for (AntAgent* ant : m_pAntAgents)
 	{
