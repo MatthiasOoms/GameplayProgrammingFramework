@@ -52,16 +52,35 @@ void AntAgent::Update(float deltaTime)
 
 	//1. Determine which influence map to write to (has food or not
 	//   - Set influence at current position
-
+	auto& influenceMap{ m_pInfluenceMap_Food };
+	if (m_HasFood)
+	{
+		m_pInfluenceMap_Food->SetInfluenceAtPosition(pos, m_influencePerSecond * deltaTime, true);
+		influenceMap = m_pInfluenceMap_Home;
+	}
+	else
+	{
+		m_pInfluenceMap_Home->SetInfluenceAtPosition(pos, m_influencePerSecond * deltaTime, true);
+	}
 
 	//2. Update steering based on influence:
 	//   - Determine which influence map to read from	
 	//   - Create 3 sample positions: one straight forward, two on either side
 	//   - sample influence on all 3 positions
 	//   - Steer towards the highest sampled position
-	
+	int posSamples{ 3 };
+	Vector2 bestSamplePos{};
 
-	Vector2 bestSamplePos = pos;
+	for (int idx{}; idx < posSamples; ++idx)
+	{
+		Vector2 samplePos{ pos + OrientationToVector(GetRotation() - (ToRadians(m_sampleAngle) * (idx - 1))) * m_sampleDistance };
+
+		if (influenceMap->GetInfluenceAtPosition(samplePos) > influenceMap->GetInfluenceAtPosition(bestSamplePos))
+		{
+			bestSamplePos = samplePos;
+		}
+	}
+
 	m_pSeek->SetTarget(bestSamplePos);
 
 	//Update steering

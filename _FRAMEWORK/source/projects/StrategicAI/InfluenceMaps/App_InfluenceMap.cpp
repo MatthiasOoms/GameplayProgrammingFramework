@@ -14,7 +14,11 @@ App_InfluenceMap::~App_InfluenceMap()
 {
 	SAFE_DELETE(m_pInfluenceMap_Food);
 	SAFE_DELETE(m_pInfluenceMap_Home);
-	SAFE_DELETE(m_pAntAgent);
+
+	for (AntAgent* ant : m_pAntAgents)
+	{
+		SAFE_DELETE(ant);
+	}
 
 	for (FoodSource* pFood : m_pFoodVec)
 	{
@@ -54,8 +58,14 @@ void App_InfluenceMap::Start()
 	}
 
 	//Create ant at the center of the map
-	m_pAntAgent = new AntAgent(m_pInfluenceMap_Food, m_pInfluenceMap_Home);
-	m_pAntAgent->SetPosition(centerWorld);
+	for (int idx{}; idx < m_AntCount; ++idx)
+	{
+		m_pAntAgents.push_back(new AntAgent(m_pInfluenceMap_Food, m_pInfluenceMap_Home));
+	}
+	for (AntAgent* ant : m_pAntAgents)
+	{
+		ant->SetPosition(centerWorld);
+	}
 }
 
 void App_InfluenceMap::Update(float deltaTime)
@@ -85,10 +95,13 @@ void App_InfluenceMap::Update(float deltaTime)
 	m_pInfluenceMap_Home->Update(deltaTime);
 
 	//Update ant agent
-	m_pAntAgent->Update(deltaTime);
-	m_pAntAgent->TrimToWorld(400.f, false);
-	CheckTakeFoodSources(m_pAntAgent);
-	CheckDropFood(m_pAntAgent);
+	for (AntAgent* ant : m_pAntAgents)
+	{
+		ant->Update(deltaTime);
+		ant->TrimToWorld(400.f, false);
+		CheckTakeFoodSources(ant);
+		CheckDropFood(ant);
+	}
 
 	UpdateUI();
 }
@@ -171,13 +184,17 @@ void App_InfluenceMap::UpdateUI()
 	ImGui::SliderFloat("Sample Angle", &m_AntSampleAngle, 0.f, 180.f, "%.2");
 	ImGui::Checkbox("Render debug", &m_RenderAntDebug);
 
-	m_pAntAgent->SetDebugRenderingEnabled(m_RenderAntDebug); //Only the first ant!!!
+	for (AntAgent* ant : m_pAntAgents)
+	{
+		ant->SetDebugRenderingEnabled(m_RenderAntDebug); //Only the first ant!!!
+	
+		//Apply parameters to ant(s)
+		ant->SetInfluencePerSecond(m_InfluencePerSecond);
+		ant->SetWanderAmount(m_AntWanderPct);
+		ant->SetSampleDistance(m_AntSampleDist);
+		ant->SetSampleAngle(m_AntSampleAngle);
+	}
 
-	//Apply parameters to ant(s)
-	m_pAntAgent->SetInfluencePerSecond(m_InfluencePerSecond);
-	m_pAntAgent->SetWanderAmount(m_AntWanderPct);
-	m_pAntAgent->SetSampleDistance(m_AntSampleDist);
-	m_pAntAgent->SetSampleAngle(m_AntSampleAngle);
 
 	//End
 	ImGui::PopAllowKeyboardFocus();
@@ -200,7 +217,10 @@ void App_InfluenceMap::Render(float deltaTime) const
 		pFood->Render(deltaTime);
 	}
 
-	m_pAntAgent->Render(deltaTime);
+	for (AntAgent* ant : m_pAntAgents)
+	{
+		ant->Render(deltaTime);
+	}
 }
 
 

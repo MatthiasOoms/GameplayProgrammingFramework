@@ -53,7 +53,8 @@ private:
 	float m_homeRadius{ 20.f };
 	
 	//Ant Agent(s)
-	AntAgent* m_pAntAgent{ nullptr };
+	int m_AntCount{ 100 };
+	std::vector<AntAgent*> m_pAntAgents{};
 
 	//Ant parameters
 	float m_AntSpawnInterval{ 0.5f };
