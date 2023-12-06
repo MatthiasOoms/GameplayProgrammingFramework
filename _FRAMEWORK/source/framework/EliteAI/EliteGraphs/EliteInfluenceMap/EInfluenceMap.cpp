@@ -49,13 +49,13 @@ void InfluenceMap::Update(float deltaTime)
 
 	//Frontbuffer and Backbuffer have same size
 	//Always read from frontbuffer and write to backbuffer!!
-	for (size_t idx{}; idx < m_InfluenceFrontBuffer.size(); ++idx)
+	for (int idx{}; idx < m_InfluenceFrontBuffer.size(); ++idx)
 	{
-		int maxInfluence{}, oldInfluence{ m_InfluenceFrontBuffer[idx] };
+		float maxInfluence{}, oldInfluence{ m_InfluenceFrontBuffer[idx] };
 		std::vector<int> neighborIndeces{ GetNeighboringIndices(idx) };
 
 		// Go over all neighbours
-		for (size_t jdx{}; jdx < neighborIndeces.size(); jdx++)
+		for (int jdx{}; jdx < neighborIndeces.size(); jdx++)
 		{
 			int neighborIndex{ neighborIndeces[jdx] };
 
@@ -66,16 +66,16 @@ void InfluenceMap::Update(float deltaTime)
 			}
 
 			// Save sum of neighbour influences
-			int cost{ m_influenceCosts[jdx] };
-			int influence{ m_InfluenceFrontBuffer[neighborIndex] * expf(-cost * m_Decay) };
+			float cost{ m_influenceCosts[jdx] };
+			float influence{ m_InfluenceFrontBuffer[neighborIndex] * expf(-cost * m_Decay) };
 
-			if (abs(influence) > maxInfluence)
+			if (abs(influence) > abs(maxInfluence))
 			{
-				maxInfluence = abs(influence);
+				maxInfluence = influence;
 			}
 		}
 
-		int newInfluence{ Lerp(maxInfluence, oldInfluence, m_Momentum) };
+		float newInfluence{ Lerp(maxInfluence, oldInfluence, m_Momentum) };
 		m_InfluenceBackBuffer[idx] = newInfluence;
 	}
 
@@ -207,7 +207,6 @@ void InfluenceMap::Render() const
 			verts[3] = Vector2(pos.x + m_cellSize, pos.y);
 			DEBUGRENDERER2D->DrawSolidPolygon(&verts[0], 4, col, depth);
 			//DEBUGRENDERER2D->DrawPolygon(&verts[0], 4, { .2f,.2f,.2f }, depth);
-
 		};
 
 	}

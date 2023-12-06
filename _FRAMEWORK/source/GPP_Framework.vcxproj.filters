@@ -50,6 +50,10 @@
     <ClCompile Include="projects\DecisionMaking\SmartAgent.cpp" />
     <ClCompile Include="projects\DecisionMaking\BehaviorTrees\App_BT.cpp" />
     <ClCompile Include="framework\EliteAI\EliteDecisionMaking\EliteBehaviorTree\EBehaviorTree.cpp" />
+    <ClCompile Include="framework\EliteAI\EliteGraphs\EliteInfluenceMap\EInfluenceMap.cpp" />
+    <ClCompile Include="projects\StrategicAI\InfluenceMaps\AntTypes\AntAgent.cpp" />
+    <ClCompile Include="projects\StrategicAI\InfluenceMaps\AntTypes\FoodSource.cpp" />
+    <ClCompile Include="projects\StrategicAI\InfluenceMaps\App_InfluenceMap.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -140,6 +144,10 @@
     <ClInclude Include="projects\DecisionMaking\BehaviorTrees\App_BT.h" />
     <ClInclude Include="projects\DecisionMaking\BehaviorTrees\Behaviors.h" />
     <ClInclude Include="framework\EliteAI\EliteDecisionMaking\EliteBehaviorTree\EBehaviorTree.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteInfluenceMap\EInfluenceMap.h" />
+    <ClInclude Include="projects\StrategicAI\InfluenceMaps\AntTypes\AntAgent.h" />
+    <ClInclude Include="projects\StrategicAI\InfluenceMaps\AntTypes\FoodSource.h" />
+    <ClInclude Include="projects\StrategicAI\InfluenceMaps\App_InfluenceMap.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="imgui.ini" />

@@ -193,6 +193,7 @@
     <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraph.cpp" />
     <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraphNode.cpp" />
     <ClCompile Include="framework\EliteAI\EliteGraphs\EliteGridGraph\EGridGraph.cpp" />
+    <ClCompile Include="framework\EliteAI\EliteGraphs\EliteInfluenceMap\EInfluenceMap.cpp" />
     <ClCompile Include="framework\EliteAI\EliteGraphs\EliteNavGraph\ENavGraph.cpp" />
     <ClCompile Include="framework\EliteAI\EliteGraphs\EliteTerrainGridGraph\ETerrainGraphNode.cpp" />
     <ClCompile Include="framework\EliteAI\EliteGraphs\EliteTerrainGridGraph\ETerrainGridGraph.cpp" />
@@ -231,6 +232,9 @@
     <ClCompile Include="projects\Movement\SteeringBehaviors\Steering\SteeringBehaviors.cpp" />
     <ClCompile Include="projects\Shared\BaseAgent.cpp" />
     <ClCompile Include="projects\Shared\NavigationColliderElement.cpp" />
+    <ClCompile Include="projects\StrategicAI\InfluenceMaps\AntTypes\AntAgent.cpp" />
+    <ClCompile Include="projects\StrategicAI\InfluenceMaps\AntTypes\FoodSource.cpp" />
+    <ClCompile Include="projects\StrategicAI\InfluenceMaps\App_InfluenceMap.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_Exam|Win32'">Create</PrecompiledHeader>
@@ -260,6 +264,7 @@
     <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGraph\EGraphNode.h" />
     <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGridGraph\EConnectionCostCalculator.h" />
     <ClInclude Include="framework\EliteAI\EliteGraphs\EliteGridGraph\EGridGraph.h" />
+    <ClInclude Include="framework\EliteAI\EliteGraphs\EliteInfluenceMap\EInfluenceMap.h" />
     <ClInclude Include="framework\EliteAI\EliteGraphs\EliteNavGraph\ENavGraph.h" />
     <ClInclude Include="framework\EliteAI\EliteGraphs\EliteNavGraph\ENavGraphNode.h" />
     <ClInclude Include="framework\EliteAI\EliteGraphs\EliteTerrainGridGraph\ETerrainCostCalculator.h" />
@@ -326,6 +331,9 @@
     <ClInclude Include="projects\Movement\SteeringBehaviors\Steering\SteeringBehaviors.h" />
     <ClInclude Include="projects\Shared\BaseAgent.h" />
     <ClInclude Include="projects\Shared\NavigationColliderElement.h" />
+    <ClInclude Include="projects\StrategicAI\InfluenceMaps\AntTypes\AntAgent.h" />
+    <ClInclude Include="projects\StrategicAI\InfluenceMaps\AntTypes\FoodSource.h" />
+    <ClInclude Include="projects\StrategicAI\InfluenceMaps\App_InfluenceMap.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
   <ItemGroup>
