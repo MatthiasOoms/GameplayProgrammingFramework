@@ -162,9 +162,9 @@ namespace BT_Conditions
 		{
 			int maxTime{};
 
-			pBlackboard->GetData("MaxTimer", maxTime);
 			steady_clock::time_point start;
 			pBlackboard->GetData("Timer", start);
+			pBlackboard->GetData("MaxTimer", maxTime);
 
 			steady_clock::time_point end = steady_clock::now();
 
