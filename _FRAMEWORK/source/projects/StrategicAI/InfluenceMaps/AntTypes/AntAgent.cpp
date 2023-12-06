@@ -68,17 +68,23 @@ void AntAgent::Update(float deltaTime)
 	//   - Create 3 sample positions: one straight forward, two on either side
 	//   - sample influence on all 3 positions
 	//   - Steer towards the highest sampled position
-	int posSamples{ 3 };
+	const int posSamples{ 3 };
 	Vector2 bestSamplePos{};
+	std::vector<Vector2> samplePos{ posSamples };
 
 	for (int idx{}; idx < posSamples; ++idx)
 	{
-		Vector2 samplePos{ pos + OrientationToVector(GetRotation() - (ToRadians(m_sampleAngle) * (idx - 1))) * m_sampleDistance };
+		samplePos[idx] = pos + OrientationToVector(GetRotation() - (ToRadians(m_sampleAngle) * (idx - 1))) * m_sampleDistance;
 
-		if (influenceMap->GetInfluenceAtPosition(samplePos) > influenceMap->GetInfluenceAtPosition(bestSamplePos))
+		if (influenceMap->GetInfluenceAtPosition(samplePos[idx]) > influenceMap->GetInfluenceAtPosition(bestSamplePos))
 		{
-			bestSamplePos = samplePos;
+			bestSamplePos = samplePos[idx];
 		}
+	}
+
+	if (bestSamplePos == Vector2{})
+	{
+		bestSamplePos = samplePos[1];
 	}
 
 	m_pSeek->SetTarget(bestSamplePos);
