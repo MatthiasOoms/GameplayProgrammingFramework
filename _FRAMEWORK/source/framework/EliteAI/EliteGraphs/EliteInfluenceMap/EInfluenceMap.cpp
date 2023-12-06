@@ -49,6 +49,35 @@ void InfluenceMap::Update(float deltaTime)
 
 	//Frontbuffer and Backbuffer have same size
 	//Always read from frontbuffer and write to backbuffer!!
+	for (size_t idx{}; idx < m_InfluenceFrontBuffer.size(); ++idx)
+	{
+		int maxInfluence{}, oldInfluence{ m_InfluenceFrontBuffer[idx] };
+		std::vector<int> neighborIndeces{ GetNeighboringIndices(idx) };
+
+		// Go over all neighbours
+		for (size_t jdx{}; jdx < neighborIndeces.size(); jdx++)
+		{
+			int neighborIndex{ neighborIndeces[jdx] };
+
+			// If neighbour is invalid, next loop
+			if (neighborIndex == -1)
+			{
+				continue;
+			}
+
+			// Save sum of neighbour influences
+			int cost{ m_influenceCosts[jdx] };
+			int influence{ m_InfluenceFrontBuffer[neighborIndex] * expf(-cost * m_Decay) };
+
+			if (abs(influence) > maxInfluence)
+			{
+				maxInfluence = abs(influence);
+			}
+		}
+
+		int newInfluence{ Lerp(maxInfluence, oldInfluence, m_Momentum) };
+		m_InfluenceBackBuffer[idx] = newInfluence;
+	}
 
 	//Index based for-loop over all cells
 	//for each idx, calculate the maxInfluence of the neighbors (3x3 grid around cell)

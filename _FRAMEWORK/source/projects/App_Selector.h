@@ -10,7 +10,8 @@
 //#define ActiveApp_AStar
 //#define ActiveApp_NavMesh
 //#define ActiveApp_FiniteStateMachine
-#define ActiveApp_BehaviorTree
+//#define ActiveApp_BehaviorTree
+#define ActiveApp_InfluenceMap
 
 //---------- Registered Applications -----------
 #ifdef ActiveApp_Sandbox
@@ -56,6 +57,11 @@ typedef App_FSM CurrentApp;
 #ifdef ActiveApp_BehaviorTree
 #include "projects/DecisionMaking/BehaviorTrees/App_BT.h"
 typedef App_BT CurrentApp;
+#endif
+
+#ifdef ActiveApp_InfluenceMap
+#include "projects/StrategicAI/InfluenceMaps/App_InfluenceMap.h"
+typedef App_InfluenceMap CurrentApp;
 #endif
 
 class App_Selector {
